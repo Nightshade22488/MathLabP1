@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathLabP1 — Learn. Practice. Master.</title>
+<style>
+/* ======================= 2. CSS VARIABLES ======================= */
+:root{
+  --ledger:#173430;
+  --ledger-dark:#0F2420;
+  --ledger-line:#2A4F49;
+  --paper:#F7F1E1;
+  --paper-dim:#EDE4CC;
+  --ink:#20281F;
+  --ink-soft:#4B5A48;
+  --gold:#D9A441;
+  --gold-dark:#B5822C;
+  --stamp:#B24C3D;
+  --stamp-dark:#8E3A2E;
+  --good:#3F7D5C;
+  --bad:#B24C3D;
+  --radius:14px;
+  --shadow:0 6px 18px rgba(15,36,32,0.25);
+  --font-display:'Roboto Slab',Georgia,serif;
+  --font-body:'IBM Plex Sans',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono','Courier New',monospace;
+}
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+/* ======================= 3. GLOBAL STYLES ======================= */
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--ledger);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--gold);outline-offset:2px;
+}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+h1,h2,h3{font-family:var(--font-display);margin:0 0 8px 0;}
+p{line-height:1.55;}
+.hidden{display:none !important;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+
+/* buttons */
+.btn{
+  border:none;border-radius:999px;padding:12px 26px;font-weight:600;font-size:15px;
+  transition:transform .12s ease, box-shadow .12s ease;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--gold);color:var(--ledger-dark);box-shadow:var(--shadow);}
+.btn-primary:hover{background:var(--gold-dark);}
+.btn-outline{background:transparent;color:var(--paper);border:2px solid var(--paper);}
+.btn-outline:hover{background:rgba(247,241,225,0.12);}
+.btn-ghost{background:rgba(0,0,0,0.06);color:var(--ink);border:2px solid var(--ledger-line);}
+.btn-ghost:hover{background:rgba(0,0,0,0.1);}
+.btn-stamp{background:var(--stamp);color:var(--paper);}
+.btn-stamp:hover{background:var(--stamp-dark);}
+.btn-sm{padding:8px 16px;font-size:13px;}
+.btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* Ledger card / paystub signature element */
+.stub{
+  background:var(--paper);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  position:relative;
+  padding:20px;
+  border:1px solid var(--paper-dim);
+}
+.stub::before{
+  content:"";
+  position:absolute;left:-9px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;background:var(--ledger);
+}
+.stub::after{
+  content:"";
+  position:absolute;right:-9px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;background:var(--ledger);
+}
+.stub-tear{
+  border-top:2px dashed var(--ledger-line);
+  margin:14px -20px 14px -20px;
+}
+.stamp-badge{
+  position:absolute;top:14px;right:16px;
+  font-family:var(--font-mono);
+  font-weight:700;font-size:11px;letter-spacing:1.5px;
+  color:var(--stamp);border:2px solid var(--stamp);
+  padding:3px 9px;border-radius:6px;
+  transform:rotate(6deg);
+  opacity:0.9;
+}
+.stamp-badge.locked{color:var(--ink-soft);border-color:var(--ink-soft);}
+.stamp-badge.gold{color:var(--gold-dark);border-color:var(--gold-dark);}
+
+.container{max-width:1200px;margin:0 auto;padding:0 20px;}
+.mono{font-family:var(--font-mono);}
+
+/* ======================= 4. LANDING PAGE ======================= */
+#screen-landing{
+  background:
+    radial-gradient(circle at 15% 20%, rgba(217,164,65,0.10), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(178,76,61,0.12), transparent 45%),
+    var(--ledger);
+  color:var(--paper);
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.ledger-lines{position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(to bottom, transparent, transparent 41px, rgba(247,241,225,0.035) 42px);
+}
+.landing-wrap{text-align:center;max-width:640px;position:relative;z-index:1;}
+.landing-badge{
+  font-family:var(--font-mono);letter-spacing:3px;font-size:12px;color:var(--gold);
+  border:1px solid var(--gold);display:inline-block;padding:5px 14px;border-radius:20px;margin-bottom:22px;
+}
+.landing-title{
+  font-family:var(--font-display);font-size:clamp(42px,9vw,72px);font-weight:700;
+  margin:0;color:var(--paper);letter-spacing:-1px;
+}
+.landing-title span{color:var(--gold);}
+.landing-sub{
+  font-family:var(--font-mono);font-size:16px;letter-spacing:4px;color:var(--paper-dim);
+  margin:10px 0 26px 0;text-transform:uppercase;
+}
+.landing-desc{color:var(--paper-dim);font-size:16px;max-width:520px;margin:0 auto 34px auto;}
+.landing-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.landing-motifs{margin-top:40px;font-size:26px;letter-spacing:14px;opacity:0.55;}
+
+/* ======================= AUTH / FORM SCREENS (login, demo intro) ======================= */
+.auth-shell{
+  min-height:100vh;background:var(--ledger);display:flex;align-items:center;justify-content:center;padding:30px 16px;
+}
+.auth-card{
+  background:var(--paper);border-radius:20px;box-shadow:var(--shadow);
+  max-width:520px;width:100%;padding:36px 32px;
+}
+.auth-card h2{font-size:26px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.5px;}
+.field input[type=text],.field input[type=number]{
+  width:100%;padding:11px 14px;border-radius:10px;border:2px solid var(--paper-dim);
+  background:#fff;font-size:15px;font-family:inherit;
+}
+.field input:focus{border-color:var(--gold);}
+.err-text{color:var(--stamp);font-size:13px;margin-top:5px;display:none;}
+.chip-row{display:flex;gap:10px;flex-wrap:wrap;}
+.chip{
+  border:2px solid var(--paper-dim);background:#fff;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13px;flex:1;min-width:120px;text-align:center;
+}
+.chip.selected{border-color:var(--gold);background:rgba(217,164,65,0.15);}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.avatar-pick{
+  font-size:26px;border:2px solid var(--paper-dim);background:#fff;border-radius:12px;padding:10px 0;text-align:center;
+}
+.avatar-pick.selected{border-color:var(--gold);background:rgba(217,164,65,0.15);}
+
+/* ======================= APP SHELL / NAVIGATION ======================= */
+.app-shell{display:flex;min-height:100vh;background:var(--paper);}
+.sidebar{
+  width:230px;background:var(--ledger);color:var(--paper);flex-shrink:0;
+  display:flex;flex-direction:column;padding:20px 0;
+}
+.sidebar-logo{padding:0 22px 18px 22px;border-bottom:1px solid var(--ledger-line);margin-bottom:14px;}
+.sidebar-logo .lg{font-family:var(--font-display);font-size:22px;font-weight:700;}
+.sidebar-logo .lg span{color:var(--gold);}
+.sidebar-logo .sm{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--paper-dim);}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 22px;color:var(--paper-dim);
+  font-weight:600;font-size:14px;border-left:4px solid transparent;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;
+}
+.nav-item .ic{font-size:18px;width:22px;text-align:center;}
+.nav-item:hover{background:rgba(247,241,225,0.06);color:var(--paper);}
+.nav-item.active{background:rgba(217,164,65,0.14);color:var(--gold);border-left-color:var(--gold);}
+.sidebar-coins{margin-top:auto;padding:16px 22px;border-top:1px solid var(--ledger-line);font-family:var(--font-mono);font-size:13px;color:var(--gold);}
+
+.mobile-topbar{display:none;position:sticky;top:0;z-index:30;background:var(--ledger);color:var(--paper);align-items:center;justify-content:space-between;padding:12px 16px;}
+.mobile-topbar .lg{font-family:var(--font-display);font-weight:700;font-size:18px;}
+.mobile-topbar button{background:none;border:2px solid var(--paper);color:var(--paper);border-radius:8px;padding:6px 10px;font-size:18px;}
+.mobile-nav{display:none;position:fixed;inset:0;background:rgba(15,36,32,0.94);z-index:40;padding:70px 20px 20px 20px;}
+.mobile-nav.open{display:block;}
+.mobile-nav .nav-item{color:var(--paper);font-size:17px;padding:14px 10px;border-left:none;border-bottom:1px solid var(--ledger-line);}
+.mobile-nav .close-x{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--paper);font-size:26px;}
+
+.main-content{flex:1;min-width:0;padding:26px 30px 60px 30px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.topbar h2{margin:0;}
+.pill{
+  background:var(--paper-dim);border-radius:999px;padding:6px 14px;font-family:var(--font-mono);font-weight:600;font-size:13px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.pill.gold{background:rgba(217,164,65,0.22);color:var(--gold-dark);}
+.pill.streak{background:rgba(178,76,61,0.14);color:var(--stamp);}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.progress-bar-track{background:var(--paper-dim);border-radius:999px;height:10px;overflow:hidden;margin:8px 0;}
+.progress-bar-fill{background:linear-gradient(90deg,var(--gold-dark),var(--gold));height:100%;border-radius:999px;transition:width .4s ease;}
+.section-title{font-family:var(--font-display);font-size:20px;margin:26px 0 12px 0;}
+.muted{color:var(--ink-soft);font-size:14px;}
+
+/* Home */
+.home-hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;}
+.avatar-circle{
+  width:74px;height:74px;border-radius:50%;background:var(--paper-dim);
+  display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid var(--gold);flex-shrink:0;
+}
+.nametag{
+  display:inline-block;background:var(--stamp);color:#fff;font-family:var(--font-mono);
+  font-size:11px;letter-spacing:1px;padding:3px 10px;border-radius:6px;margin-top:4px;text-transform:uppercase;
+}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px;}
+.quick-card{background:var(--ledger);color:var(--paper);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+.quick-card h3{color:var(--gold);font-size:16px;margin-bottom:4px;}
+.quick-card p{font-size:13px;color:var(--paper-dim);margin:0 0 12px 0;}
+
+/* Quest */
+.diff-card{cursor:pointer;text-align:left;border:none;width:100%;}
+.diff-card h3{display:flex;align-items:center;justify-content:space-between;font-size:18px;}
+.diff-tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border-radius:6px;}
+.diff-easy{background:rgba(63,125,92,0.15);color:var(--good);}
+.diff-medium{background:rgba(217,164,65,0.2);color:var(--gold-dark);}
+.diff-hard{background:rgba(178,76,61,0.15);color:var(--stamp);}
+
+/* Question interface */
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.q-card{max-width:720px;margin:0 auto;}
+.choice-btn{
+  display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:12px;
+  border:2px solid var(--paper-dim);background:#fff;font-size:15px;font-weight:500;
+}
+.choice-btn:hover{border-color:var(--gold);}
+.choice-btn.selected{border-color:var(--gold);background:rgba(217,164,65,0.13);}
+.choice-btn.correct{border-color:var(--good);background:rgba(63,125,92,0.15);}
+.choice-btn.incorrect{border-color:var(--stamp);background:rgba(178,76,61,0.12);}
+.hint-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+.hint-btn{border-radius:10px;border:2px dashed var(--ledger-line);background:transparent;padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink-soft);}
+.hint-btn.used{border-style:solid;border-color:var(--gold);color:var(--gold-dark);background:rgba(217,164,65,0.1);}
+.hint-box{background:var(--paper-dim);border-radius:10px;padding:12px 14px;margin-top:6px;font-size:14px;}
+.feedback-box{border-radius:12px;padding:16px;margin-top:16px;font-size:14px;}
+.feedback-box.good{background:rgba(63,125,92,0.13);border:2px solid var(--good);}
+.feedback-box.bad{background:rgba(178,76,61,0.1);border:2px solid var(--stamp);}
+.voice-btn{background:var(--ledger);color:var(--paper);border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;}
+
+/* Lessons */
+.lesson-card{cursor:pointer;text-align:left;border:none;}
+.formula-box{
+  background:var(--ledger);color:var(--gold);font-family:var(--font-mono);padding:14px 16px;border-radius:10px;margin:12px 0;font-size:14.5px;
+}
+.lesson-nav-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.lesson-nav-tabs button{border-radius:8px;border:2px solid var(--paper-dim);background:#fff;padding:7px 12px;font-size:12.5px;font-weight:600;}
+.lesson-nav-tabs button.active{border-color:var(--gold);background:rgba(217,164,65,0.15);}
+
+/* Achievements */
+.ach-card{text-align:center;padding:22px 14px;position:relative;}
+.ach-icon{font-size:34px;margin-bottom:8px;}
+.ach-card.locked{opacity:0.5;filter:grayscale(1);}
+
+/* Shop */
+.shop-item{text-align:center;}
+.shop-item .price{font-family:var(--font-mono);color:var(--gold-dark);font-weight:700;margin:8px 0;}
+
+/* MAOT */
+.maot-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;height:70vh;background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.maot-head{background:var(--ledger);color:var(--paper);padding:14px 18px;display:flex;align-items:center;gap:10px;}
+.maot-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;}
+.msg.bot{background:var(--paper-dim);align-self:flex-start;border-bottom-left-radius:2px;}
+.msg.user{background:var(--gold);color:var(--ledger-dark);align-self:flex-end;border-bottom-right-radius:2px;font-weight:600;}
+.suggest-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px 16px;}
+.suggest-chip{background:#fff;border:2px solid var(--paper-dim);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;}
+.maot-input-row{display:flex;gap:8px;padding:14px;border-top:1px solid var(--paper-dim);}
+.maot-input-row input{flex:1;padding:11px 14px;border-radius:10px;border:2px solid var(--paper-dim);font-size:14px;}
+
+/* Certificate */
+.cert{
+  max-width:760px;margin:0 auto;background:var(--paper);border:8px double var(--gold-dark);border-radius:8px;
+  padding:50px 40px;text-align:center;box-shadow:var(--shadow);
+}
+.cert h1{font-size:34px;letter-spacing:1px;}
+.cert .cert-sub{font-family:var(--font-mono);letter-spacing:3px;color:var(--ink-soft);margin-bottom:26px;}
+.cert .cert-name{font-size:28px;font-family:var(--font-display);color:var(--stamp);margin:16px 0;}
+.cert .cert-meta{font-size:13px;color:var(--ink-soft);margin-top:24px;font-family:var(--font-mono);}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,36,32,0.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--paper);border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:30px;position:relative;}
+.modal-close{position:absolute;top:14px;right:16px;background:var(--ledger);color:var(--paper);border:none;border-radius:8px;padding:6px 12px;font-weight:700;}
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--ledger);color:var(--paper);padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);font-size:14px;font-weight:600;min-width:220px;border-left:5px solid var(--gold);animation:toastIn .25s ease;}
+@keyframes toastIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.12);}100%{transform:scale(1);}}
+.pop{animation:pop .3s ease;}
+
+@media (max-width:880px){
+  .sidebar{display:none;}
+  .mobile-topbar{display:flex;}
+  .main-content{padding:18px 16px 60px 16px;}
+  .avatar-grid{grid-template-columns:repeat(4,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<!-- ======================= LANDING ======================= -->
+<section id="screen-landing" class="screen active">
+  <div class="ledger-lines"></div>
+  <div class="landing-wrap">
+    <div class="landing-badge">MATH LABORATORY · SALARY &amp; WAGES</div>
+    <h1 class="landing-title">MathLab<span>P1</span></h1>
+    <div class="landing-sub">Learn · Practice · Master</div>
+    <p class="landing-desc">A hands-on math lab for mastering Salary and Wages — hourly pay, overtime, deductions, and real payroll problems — through quests, lessons, and a friendly AI tutor.</p>
+    <div class="landing-btns">
+      <button class="btn btn-primary" onclick="goLogin()">🔑 Login</button>
+      <button class="btn btn-outline" onclick="startDemo()">🧪 Demo</button>
+      <button class="btn btn-outline" onclick="openInfo()">ℹ️ Information</button>
+    </div>
+    <div class="landing-motifs">＄ ％ ＋ π 🧮 ⚖ #</div>
+  </div>
+</section>
+
+<!-- ======================= LOGIN / PLAYER SETUP ======================= -->
+<section id="screen-login" class="screen">
+  <div class="auth-shell">
+    <div class="auth-card">
+      <h2>Set up your Lab Profile</h2>
+      <p class="muted">This is saved only on this device.</p>
+      <div class="field">
+        <label for="inpNick">Nickname</label>
+        <input type="text" id="inpNick" maxlength="18" placeholder="e.g. NumberNinja">
+        <div class="err-text" id="errNick">Please enter a nickname.</div>
+      </div>
+      <div class="field">
+        <label for="inpAge">Age</label>
+        <input type="number" id="inpAge" min="5" max="99" placeholder="e.g. 13">
+        <div class="err-text" id="errAge">Please enter a valid age (5–99).</div>
+      </div>
+      <div class="field">
+        <label>Avatar</label>
+        <div class="avatar-grid" id="loginAvatarGrid"></div>
+      </div>
+      <div class="field">
+        <label>Learning Speed <span class="muted">(you can change this later)</span></label>
+        <div class="chip-row" id="speedRow">
+          <button type="button" class="chip" data-speed="slow">🐢 Slow Learner<br><span style="font-weight:400;font-size:11px;">More guided steps</span></button>
+          <button type="button" class="chip" data-speed="moderate">🚶 Moderate Learner<br><span style="font-weight:400;font-size:11px;">Balanced pace</span></button>
+          <button type="button" class="chip" data-speed="fast">🐇 Fast Learner<br><span style="font-weight:400;font-size:11px;">Short + bonus challenge</span></button>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:22px;">
+        <button class="btn btn-ghost" onclick="showScreen('landing')">← Back</button>
+        <button class="btn btn-primary" onclick="submitLogin()">Enter the Lab →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INFORMATION MODAL ======================= -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeInfo()">Close ✕</button>
+    <h2>About MathLabP1</h2>
+    <p><strong>What it is:</strong> MathLabP1 is a self-contained math practice lab focused on one competency: Salary and Wages — understanding pay, computing earnings, overtime, deductions, and applying it all to real situations.</p>
+    <p><strong>Who it's for:</strong> Students learning payroll math for the first time, at any pace.</p>
+    <p><strong>Topics (Lessons):</strong> Five bite-sized lessons walk you from the basics of salary vs. wages up to full real-life payroll problems.</p>
+    <p><strong>Quests:</strong> Three difficulty tiers — Easy, Medium, Hard — each with 15 questions that test the competency directly.</p>
+    <p><strong>Mastery:</strong> Each lesson ends with 5 mastery questions. Your mastery percentage shows how well you know that lesson.</p>
+    <p><strong>Hints:</strong> Every quest question offers 3 progressive hints (concept → method → calculation). Hints never reveal the final answer.</p>
+    <p><strong>Wrong answers:</strong> If you answer incorrectly, MathLabP1 explains the concept again without giving away the answer, so you can try again.</p>
+    <p><strong>Achievements &amp; coins:</strong> You earn Math Coins and badges for progress — completing questions, mastering lessons, keeping a streak, and more. Coins are for in-app rewards only, never real money.</p>
+    <p><strong>Avatars &amp; nametags:</strong> Spend Math Coins in the Shop to unlock new avatars and nametags, shown on your Home page.</p>
+    <p><strong>MAOT 2.0:</strong> Your AI tutor (Math Bot 2.0) is a rule-based local tutor that explains concepts and guides you step by step — it won't just hand you quest answers.</p>
+    <p><strong>Certificates:</strong> Finishing a Quest difficulty generates a printable Certificate of Achievement — a fun in-app record, not an official school credential.</p>
+    <p><strong>Progress &amp; privacy:</strong> Everything is saved locally in your browser's storage (LocalStorage). Nothing is uploaded anywhere. You can reset your data any time from Settings.</p>
+    <button class="btn btn-primary" onclick="closeInfo()">Got it</button>
+  </div>
+</div>
+
+<!-- ======================= APP SHELL ======================= -->
+<section id="screen-app" class="screen">
+  <div class="mobile-topbar">
+    <div class="lg">MathLab<span style="color:var(--gold)">P1</span></div>
+    <button onclick="toggleMobileNav(true)" aria-label="Open menu">☰</button>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <button class="close-x" onclick="toggleMobileNav(false)" aria-label="Close menu">✕</button>
+    <div id="mobileNavItems"></div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-logo">
+        <div class="lg">MathLab<span>P1</span></div>
+        <div class="sm">LEARN · PRACTICE · MASTER</div>
+      </div>
+      <div id="sidebarNavItems"></div>
+      <div class="sidebar-coins" id="sidebarCoins">🪙 0 Math Coins</div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+      <!-- injected per-tab content -->
+    </main>
+  </div>
+</section>
+
+<script>
+/* ======================= 21. LOCAL STORAGE / STATE ======================= */
+const STORAGE_KEY = 'mathlabp1_save_v1';
+const DEMO_KEY = 'mathlabp1_demo_flag';
+
+function defaultState(){
+  return {
+    nickname:'', age:null, avatar:'🧑‍🔬', learningSpeed:'moderate',
+    firstLoginDone:false, isDemo:false,
+    coins:0,
+    streak:0, lastActiveDate:null,
+    lessonProgress:{1:{attempted:0,correct:0,mastery:0,attempts:0,lastAttempt:null,completed:false},
+                    2:{attempted:0,correct:0,mastery:0,attempts:0,lastAttempt:null,completed:false},
+                    3:{attempted:0,correct:0,mastery:0,attempts:0,lastAttempt:null,completed:false},
+                    4:{attempted:0,correct:0,mastery:0,attempts:0,lastAttempt:null,completed:false},
+                    5:{attempted:0,correct:0,mastery:0,attempts:0,lastAttempt:null,completed:false}},
+    questProgress:{easy:{completed:false,best:0,answered:0,correct:0},
+                   medium:{completed:false,best:0,answered:0,correct:0},
+                   hard:{completed:false,best:0,answered:0,correct:0}},
+    hintsUsedTotal:0,
+    achievements:{},
+    ownedAvatars:['🧑‍🔬'],
+    ownedNametags:['Newcomer'],
+    selectedNametag:'Newcomer',
+    certificates:[]
+  };
+}
+let state = null;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ state = JSON.parse(raw); }
+    else { state = defaultState(); }
+  }catch(e){ console.warn('LocalStorage unavailable, using in-memory state', e); state = defaultState(); }
+}
+function saveState(){
+  if(state.isDemo) return; // never persist demo mode
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn('Could not save progress', e); toast('⚠️ Could not save progress on this device.'); }
+}
+function resetAllData(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  state = defaultState();
+  toast('🗑️ Progress reset.');
+  showScreen('landing');
+}
+
+/* ======================= TOAST ======================= */
+function toast(msg){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ======================= 22. VOICE SYSTEM ======================= */
+const voiceSupported = ('speechSynthesis' in window);
+let currentUtterance = null;
+function speak(text){
+  if(!voiceSupported){ toast('🔇 Voice not supported on this browser — showing text instead.'); return; }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98; u.pitch = 1.0;
+    currentUtterance = u;
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast('🔇 Voice playback unavailable.'); }
+}
+function stopSpeak(){ if(voiceSupported){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+function voiceButton(text, label){
+  label = label || '🔊 Listen';
+  const safe = text.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  return `<button class="voice-btn" onclick="speak(this.dataset.t)" data-t="${text.replace(/"/g,'&quot;')}">${label}</button>`;
+}
+
+/* ======================= 10. CURRICULUM (LESSONS) ======================= */
+const lessons = [
+{
+  id:1, title:"Understanding Salary, Wages, and Pay Periods",
+  short:"Learn the difference between salary and wages, and how pay periods work.",
+  objectives:[
+    "Explain the difference between a salary and a wage.",
+    "Identify common pay periods (daily, weekly, biweekly, monthly, annually).",
+    "Recognize the terms gross pay and net pay."
+  ],
+  explanation:"A wage is pay based on the time actually worked — such as an hourly rate or a daily rate. A salary is a fixed amount paid regularly, no matter how many hours are worked in a period. Both are paid on a schedule called a pay period, such as weekly, biweekly (every two weeks), monthly, or annually. Gross pay is everything earned before anything is subtracted; net pay is what's left after deductions like tax.",
+  formulas:["Wage → depends on hours or days worked","Salary → fixed amount per pay period","Gross Pay = total earnings before deductions","Net Pay = Gross Pay − Deductions"],
+  worked:{
+    problem:"Kian is paid $14 per hour and works 6 hours in a day. Is this a wage or a salary, and how much does he earn that day?",
+    steps:["This is a wage, because it depends on hours worked.","Multiply the hourly rate by the hours worked: $14 × 6.","$14 × 6 = $84.","Kian earns $84 for that day."]
+  },
+  practice:{ question:"Ren is paid $2,000 every month no matter how many hours she works. Is this a salary or a wage?", answer:"salary",
+             choices:["Salary","Wage"] },
+  masteryLessonKey:'lesson1'
+},
+{
+  id:2, title:"Computing Regular Wages and Salaries",
+  short:"Practice calculating hourly, daily, weekly, and monthly earnings.",
+  objectives:[
+    "Calculate earnings from an hourly rate and hours worked.",
+    "Calculate earnings from a daily rate and days worked.",
+    "Convert between weekly, monthly, and annual pay."
+  ],
+  explanation:"To find regular earnings, multiply the rate by the amount of time worked. For hourly workers: Hourly Rate × Hours Worked. For daily wages: Daily Rate × Days Worked. Salaries are usually already fixed per period, but can be converted — for example, a monthly salary × 12 gives an estimated annual salary.",
+  formulas:["Hourly Pay = Hourly Rate × Hours Worked","Daily Pay = Daily Rate × Days Worked","Weekly Pay = Daily Pay × Days per Week (for wage earners)","Annual Salary ≈ Monthly Salary × 12"],
+  worked:{
+    problem:"Bea earns $16 per hour and works 7 hours a day, 5 days a week. What is her total pay for the week?",
+    steps:["Find her daily pay: $16 × 7 = $112.","Multiply by the number of days she works: $112 × 5.","$112 × 5 = $560.","Bea earns $560 for the week."]
+  },
+  practice:{ question:"Theo earns $11 per hour and works 4 hours. How much does he earn?", answer:"44", type:"number" },
+  masteryLessonKey:'lesson2'
+},
+{
+  id:3, title:"Overtime, Premium Pay, and Additional Earnings",
+  short:"Understand how overtime and extra pay are calculated on top of regular wages.",
+  objectives:[
+    "Explain what overtime pay is and when it applies.",
+    "Calculate overtime pay using an overtime rate.",
+    "Combine regular pay with overtime or bonuses to find total pay."
+  ],
+  explanation:"Overtime pay is extra pay for hours worked beyond a normal schedule, usually paid at a higher rate than the regular hourly rate — often described as 'time-and-a-half' (1.5× the regular rate) or double time (2×). Premium pay can also apply to special situations like holidays or night shifts. To find total pay, add regular pay, overtime pay, and any other earnings like bonuses together.",
+  formulas:["Overtime Rate = Regular Rate × Overtime Multiplier (e.g. 1.5)","Overtime Pay = Overtime Hours × Overtime Rate","Total Pay = Regular Pay + Overtime Pay + Additional Earnings"],
+  worked:{
+    problem:"Mika's regular rate is $12/hour for an 8-hour day. She works 2 extra hours at time-and-a-half. What is her total pay for that day?",
+    steps:["Find her regular pay: $12 × 8 = $96.","Find her overtime rate: $12 × 1.5 = $18.","Find her overtime pay: $18 × 2 = $36.","Add regular and overtime pay: $96 + $36 = $132."]
+  },
+  practice:{ question:"Regular rate is $10/hour. Overtime rate is time-and-a-half. Find the overtime rate.", answer:"15", type:"number" },
+  masteryLessonKey:'lesson3'
+},
+{
+  id:4, title:"Deductions, Gross Pay, and Net Pay",
+  short:"Learn how deductions are subtracted from gross pay to find net pay.",
+  objectives:[
+    "Identify common types of payroll deductions.",
+    "Calculate deductions as flat amounts or percentages.",
+    "Compute net pay from gross pay and deductions."
+  ],
+  explanation:"Deductions are amounts subtracted from gross pay — common examples include income tax, health insurance, and retirement contributions. Deductions can be a flat dollar amount or a percentage of gross pay. Net pay, sometimes called take-home pay, is what remains after all deductions are subtracted from gross pay.",
+  formulas:["Deduction (percentage) = Percentage × Gross Pay","Net Pay = Gross Pay − Total Deductions"],
+  worked:{
+    problem:"Gross pay is $700. Deductions are 8% tax and a flat $20 insurance fee. What is the net pay?",
+    steps:["Find the tax deduction: 8% of $700 = 0.08 × 700 = $56.","Add the flat fee: $56 + $20 = $76 total deductions.","Subtract deductions from gross pay: $700 − $76.","Net pay = $624."]
+  },
+  practice:{ question:"Gross pay is $500. Total deductions are $60. What is the net pay?", answer:"440", type:"number" },
+  masteryLessonKey:'lesson4'
+},
+{
+  id:5, title:"Applying Salary and Wage Math to Real Life",
+  short:"Put it all together to solve real-world payroll word problems.",
+  objectives:[
+    "Compare different pay structures to decide which pays more.",
+    "Solve multi-step word problems involving pay, overtime, and deductions.",
+    "Identify and use only the relevant information in a word problem."
+  ],
+  explanation:"Real-life payroll problems often combine several ideas at once: converting between pay periods, adding overtime or bonuses, and subtracting deductions. The key strategy is to work step by step — find gross pay first (regular pay + any extra earnings), then subtract deductions to find net pay. When comparing two jobs or pay structures, convert both to the same pay period (like a single week) before comparing.",
+  formulas:["Step 1: Regular Pay = Rate × Time","Step 2: Gross Pay = Regular Pay + Overtime/Bonuses","Step 3: Net Pay = Gross Pay − Deductions","To compare offers: convert both to the same pay period first"],
+  worked:{
+    problem:"Job A pays $15/hour for a 30-hour week. Job B pays a flat $475/week. Which pays more, and by how much?",
+    steps:["Find Job A's weekly pay: $15 × 30 = $450.","Job B's weekly pay is already given: $475.","Compare: $475 − $450 = $25.","Job B pays $25 more per week."]
+  },
+  practice:{ question:"Worker's gross pay is $900 with total deductions of $150. What is the net pay?", answer:"750", type:"number" },
+  masteryLessonKey:'lesson5'
+}
+];
+
+/* ======================= 10. QUESTION BANK (QUEST) ======================= */
+const questQuestions = { easy: [], medium: [], hard: [] };
+
+questQuestions.easy = [
+{id:"E001",lesson:1,question:"Which of these is usually paid at a fixed amount every pay period, regardless of hours worked?",choices:["Wage","Salary","Overtime","Commission"],answer:"Salary",
+ hints:["Think about which type of pay does NOT change even if the number of hours worked changes.","Re-read the lesson definition of a fixed pay amount.","Compare 'fixed amount' with the two main pay types from Lesson 1."],
+ explanation:"A salary stays the same each pay period no matter how many hours are worked, unlike a wage which depends on hours or days worked.",
+ wrongExplanation:"Think again about the difference between pay that changes with hours worked (a wage) and pay that stays fixed (a salary). Re-read the definitions before choosing again."},
+{id:"E002",lesson:1,question:"Which of these is usually paid based on the number of hours or days worked?",choices:["Salary","Wage","Bonus","Pension"],answer:"Wage",
+ hints:["This type of pay changes depending on time worked.","It is the opposite of a fixed salary.","Recall the term used for hourly or daily pay."],
+ explanation:"A wage is calculated from the actual hours or days someone works, so it changes from period to period.",
+ wrongExplanation:"Consider which pay type is tied directly to hours or days worked, rather than staying fixed. Review the Lesson 1 definitions and try again."},
+{id:"E003",lesson:1,question:"A 'pay period' is best described as:",choices:["The total years of employment","The amount of tax owed","The regular interval between paychecks","The number of employees paid"],answer:"The regular interval between paychecks",
+ hints:["Focus on the word 'period' — it refers to timing.","It's about how often someone gets paid, not how much.","Think weekly, biweekly, monthly, or annually."],
+ explanation:"A pay period is the regular schedule — like weekly or monthly — on which someone receives their paycheck.",
+ wrongExplanation:"A pay period is about timing, not about amounts owed or people involved. Think about how often paychecks are issued and try again."},
+{id:"E004",lesson:2,question:"Liza earns $12 per hour. She works 6 hours today. How much does she earn today?",choices:["$60","$72","$18","$6"],answer:"$72",
+ hints:["This is an hourly wage problem.","Use the formula: Hourly Rate × Hours Worked.","Multiply 12 by 6."],
+ explanation:"Hourly Pay = Hourly Rate × Hours Worked = $12 × 6 = $72.",
+ wrongExplanation:"Remember the hourly pay formula multiplies the rate by the hours worked. Check that you multiplied the correct two numbers together, then try again."},
+{id:"E005",lesson:2,question:"Marco is paid a daily wage of $85. How much does he earn in a 5-day work week?",choices:["$425","$85","$340","$500"],answer:"$425",
+ hints:["This is a daily wage problem.","Use the formula: Daily Rate × Days Worked.","Multiply 85 by 5."],
+ explanation:"Daily Pay = Daily Rate × Days Worked = $85 × 5 = $425.",
+ wrongExplanation:"Make sure you multiplied the daily rate by the correct number of days in the work week. Try the calculation again."},
+{id:"E006",lesson:2,question:"Rhea's monthly salary is $2,400. What is this equal to per year (12 months)?",choices:["$28,800","$2,400","$19,200","$24,000"],answer:"$28,800",
+ hints:["This asks you to convert a monthly amount to a yearly amount.","There are 12 months in a year.","Multiply the monthly salary by 12."],
+ explanation:"Annual Salary = Monthly Salary × 12 = $2,400 × 12 = $28,800.",
+ wrongExplanation:"Double check that you multiplied by 12 months and not a different number. Try the conversion again."},
+{id:"E007",lesson:2,question:"Tom earns $15/hour and works 8 hours a day. What is his pay for one day?",choices:["$120","$105","$23","$15"],answer:"$120",
+ hints:["This is an hourly wage problem for a single day.","Use Hourly Rate × Hours Worked.","Multiply 15 by 8."],
+ explanation:"Daily Pay = Hourly Rate × Hours Worked = $15 × 8 = $120.",
+ wrongExplanation:"Revisit the hourly pay formula and make sure you multiplied the rate by the full 8 hours. Try again."},
+{id:"E008",lesson:2,question:"A weekly wage of $560 covers a standard 40-hour work week. What is the hourly rate?",choices:["$14","$40","$560","$8"],answer:"$14",
+ hints:["This problem works backward from total pay to a rate.","Divide the total weekly pay by the number of hours.","Calculate 560 ÷ 40."],
+ explanation:"Hourly Rate = Weekly Pay ÷ Hours Worked = $560 ÷ 40 = $14.",
+ wrongExplanation:"Since you're finding a rate from a total, division is the right operation — make sure you divided the pay by the hours, not the other way around."},
+{id:"E009",lesson:1,question:"Which pay period means someone is paid once every two weeks?",choices:["Weekly","Biweekly","Monthly","Annually"],answer:"Biweekly",
+ hints:["The prefix 'bi-' often means 'two'.","Think of a period that is double a week.","It's not the same as being paid every week."],
+ explanation:"Biweekly means paid once every two weeks.",
+ wrongExplanation:"Think about what the prefix in the word suggests about the number of weeks involved, then choose again."},
+{id:"E010",lesson:2,question:"Ana works 5 days a week at $70 per day. What are her total weekly earnings?",choices:["$350","$70","$140","$375"],answer:"$350",
+ hints:["This is a daily wage problem across a week.","Use Daily Rate × Days Worked.","Multiply 70 by 5."],
+ explanation:"Weekly Pay = Daily Rate × Days Worked = $70 × 5 = $350.",
+ wrongExplanation:"Check that you multiplied the daily rate by all 5 days of the week, not just part of it."},
+{id:"E011",lesson:1,question:"'Gross pay' refers to:",choices:["Pay after all deductions","Pay before any deductions","Only overtime pay","Only bonus pay"],answer:"Pay before any deductions",
+ hints:["Think about the order: earnings first, then deductions.","'Gross' usually means the total, unadjusted amount.","Compare this with the term 'net pay'."],
+ explanation:"Gross pay is the full amount earned before taxes or other deductions are subtracted.",
+ wrongExplanation:"Remember that 'gross' comes before any subtractions happen. Compare it again with the meaning of net pay."},
+{id:"E012",lesson:2,question:"Ben's hourly rate is $10. If he works 4 hours, how much does he earn?",choices:["$40","$14","$4","$10"],answer:"$40",
+ hints:["This is a simple hourly wage problem.","Use Hourly Rate × Hours Worked.","Multiply 10 by 4."],
+ explanation:"Pay = Hourly Rate × Hours Worked = $10 × 4 = $40.",
+ wrongExplanation:"Make sure you multiplied rather than added the two numbers. Try the calculation again."},
+{id:"E013",lesson:1,question:"Which best describes 'net pay'?",choices:["Total hours worked","Pay before deductions","Pay after deductions","Hourly rate"],answer:"Pay after deductions",
+ hints:["This is the opposite idea of gross pay.","Think about what's left after tax and other amounts are taken out.","It's sometimes called 'take-home pay'."],
+ explanation:"Net pay is what remains after deductions are subtracted from gross pay — also called take-home pay.",
+ wrongExplanation:"Consider what stage of the payroll process 'net' refers to — before or after deductions — and try again."},
+{id:"E014",lesson:2,question:"Carla earns a fixed salary of $3,000 per month regardless of hours worked. How much does she earn in 3 months?",choices:["$9,000","$3,000","$6,000","$12,000"],answer:"$9,000",
+ hints:["This is a salary problem, not an hourly one.","Multiply the monthly salary by the number of months.","Calculate 3,000 × 3."],
+ explanation:"Total Pay = Monthly Salary × Number of Months = $3,000 × 3 = $9,000.",
+ wrongExplanation:"Check that you multiplied the monthly amount by exactly 3 months, and try again."},
+{id:"E015",lesson:2,question:"Diego is paid $9 per hour and works 3 hours. Find his earnings.",choices:["$27","$12","$3","$9"],answer:"$27",
+ hints:["This is another hourly wage problem.","Use Hourly Rate × Hours Worked.","Multiply 9 by 3."],
+ explanation:"Pay = Hourly Rate × Hours Worked = $9 × 3 = $27.",
+ wrongExplanation:"Make sure you multiplied the hourly rate by the number of hours worked, and try again."}
+];
+
+questQuestions.medium = [
+{id:"M001",lesson:3,question:"Ella earns $10/hour for a regular 8-hour day, and time-and-a-half ($15/hour) for each hour beyond 8. She works 10 hours. What is her total pay for the day?",choices:["$110","$100","$150","$80"],answer:"$110",
+ hints:["Split the hours into regular hours and overtime hours first.","Find regular pay and overtime pay separately, then add them.","Regular: 8 × $10. Overtime: 2 hours × $15."],
+ explanation:"Regular pay = 8 × $10 = $80. Overtime pay = 2 × $15 = $30. Total = $80 + $30 = $110.",
+ wrongExplanation:"Make sure you separated the 8 regular hours from the 2 overtime hours and used the correct rate for each before adding the totals."},
+{id:"M002",lesson:3,question:"James's overtime rate is 1.5× his regular hourly rate of $12. He works 3 overtime hours. How much overtime pay does he earn?",choices:["$54","$36","$18","$45"],answer:"$54",
+ hints:["First find the overtime rate, then use it for the hours worked.","Overtime Rate = Regular Rate × 1.5.","Multiply the overtime rate by 3 hours."],
+ explanation:"Overtime Rate = $12 × 1.5 = $18. Overtime Pay = $18 × 3 = $54.",
+ wrongExplanation:"Check that you first found the overtime rate (regular rate × 1.5) before multiplying by the overtime hours."},
+{id:"M003",lesson:2,question:"Priya is paid $18/hour and works 7 hours on Monday and 5 hours on Tuesday. What are her total earnings for the two days?",choices:["$216","$126","$90","$36"],answer:"$216",
+ hints:["Find each day's pay separately, or add the hours first.","Total hours = 7 + 5.","Multiply the total hours by the hourly rate."],
+ explanation:"Total hours = 7 + 5 = 12. Total Pay = 12 × $18 = $216.",
+ wrongExplanation:"Make sure you combined both days' hours correctly before multiplying by the hourly rate."},
+{id:"M004",lesson:4,question:"Noah's gross weekly pay is $600. His employer deducts $45 for tax and $15 for insurance. What is his net pay?",choices:["$540","$600","$45","$555"],answer:"$540",
+ hints:["Add up all the deductions first.","Net Pay = Gross Pay − Total Deductions.","Total deductions = 45 + 15."],
+ explanation:"Total Deductions = $45 + $15 = $60. Net Pay = $600 − $60 = $540.",
+ wrongExplanation:"Check that you added both deductions together before subtracting the total from the gross pay."},
+{id:"M005",lesson:3,question:"Sofia earns a regular wage of $14/hour for 40 hours, plus a $50 attendance bonus. What is her total pay for the week?",choices:["$610","$560","$50","$600"],answer:"$610",
+ hints:["This combines regular pay with an extra earning.","Find the regular pay first, then add the bonus.","Regular: 40 × $14, then add $50."],
+ explanation:"Regular Pay = 40 × $14 = $560. Total Pay = $560 + $50 = $610.",
+ wrongExplanation:"Make sure you added the bonus on top of the regular pay rather than replacing it. Try again."},
+{id:"M006",lesson:4,question:"Liam's gross pay is $850. Total deductions equal 10% of his gross pay. What is his net pay?",choices:["$765","$850","$85","$800"],answer:"$765",
+ hints:["Find the deduction amount as a percentage first.","10% of $850 is the deduction.","Subtract that amount from the gross pay."],
+ explanation:"Deduction = 10% × $850 = $85. Net Pay = $850 − $85 = $765.",
+ wrongExplanation:"Check that you calculated 10% of the gross pay correctly before subtracting it."},
+{id:"M007",lesson:3,question:"Grace's regular hourly rate is $16. Her overtime rate is double her regular rate. She works 4 overtime hours. How much overtime pay does she earn?",choices:["$128","$64","$96","$32"],answer:"$128",
+ hints:["'Double' means multiply by 2.","Find the overtime rate first: $16 × 2.","Multiply the overtime rate by 4 hours."],
+ explanation:"Overtime Rate = $16 × 2 = $32. Overtime Pay = $32 × 4 = $128.",
+ wrongExplanation:"Make sure you doubled the regular rate first before multiplying by the number of overtime hours."},
+{id:"M008",lesson:2,question:"Kevin is paid a daily wage of $95 for a 5-day work week, but he only works 4 days this week. How much does he earn?",choices:["$380","$475","$95","$285"],answer:"$380",
+ hints:["Use the days actually worked, not the usual schedule.","Multiply the daily rate by 4, not 5.","Calculate 95 × 4."],
+ explanation:"Pay = Daily Rate × Days Actually Worked = $95 × 4 = $380.",
+ wrongExplanation:"Check that you used the number of days he actually worked this week, not his usual 5-day schedule."},
+{id:"M009",lesson:4,question:"Maya's gross pay for the month is $3,200. Deductions: $220 tax, $80 health plan. What is her net pay?",choices:["$2,900","$3,200","$300","$2,980"],answer:"$2,900",
+ hints:["Add up both deductions first.","Total deductions = 220 + 80.","Subtract that total from the gross pay."],
+ explanation:"Total Deductions = $220 + $80 = $300. Net Pay = $3,200 − $300 = $2,900.",
+ wrongExplanation:"Make sure both deductions were added together before subtracting from the gross pay."},
+{id:"M010",lesson:3,question:"Oscar earns $11/hour for regular hours and $16.50/hour for overtime. He works 8 regular hours and 3 overtime hours. What is his total pay?",choices:["$137.50","$121","$88","$49.50"],answer:"$137.50",
+ hints:["Calculate regular and overtime pay separately.","Regular: 8 × $11. Overtime: 3 × $16.50.","Add the two results together."],
+ explanation:"Regular Pay = 8 × $11 = $88. Overtime Pay = 3 × $16.50 = $49.50. Total = $88 + $49.50 = $137.50.",
+ wrongExplanation:"Check that you used the correct rate for each type of hour before adding the two totals."},
+{id:"M011",lesson:2,question:"Worker A earns $20/hour for 30 hours a week. Worker B earns a fixed salary of $650 per week. Who earns more that week, and by how much?",choices:["Worker B by $50","Worker A by $50","They earn the same","Worker B by $600"],answer:"Worker B by $50",
+ hints:["Find Worker A's total weekly pay first.","Compare it to Worker B's fixed weekly amount.","Subtract the smaller total from the larger one."],
+ explanation:"Worker A: 30 × $20 = $600. Worker B: $650. Difference: $650 − $600 = $50, so Worker B earns more.",
+ wrongExplanation:"Make sure you first calculated Worker A's total pay, then compared it correctly with Worker B's fixed salary."},
+{id:"M012",lesson:4,question:"Ravi's gross pay is $500. He has a deduction rate of 12%. What is his net pay?",choices:["$440","$460","$60","$500"],answer:"$440",
+ hints:["Find 12% of the gross pay first.","That amount is the deduction.","Subtract the deduction from the gross pay."],
+ explanation:"Deduction = 12% × $500 = $60. Net Pay = $500 − $60 = $440.",
+ wrongExplanation:"Check your percentage calculation, then make sure you subtracted it from the gross pay rather than adding it."},
+{id:"M013",lesson:3,question:"Wendy's regular pay is $9/hour for 8 hours a day, 5 days a week. This week she worked 2 extra overtime hours at $13.50/hour. What is her total weekly pay?",choices:["$387","$360","$27","$347"],answer:"$387",
+ hints:["Find her regular weekly pay first, then add overtime.","Regular: 9 × 8 × 5. Overtime: 2 × 13.50.","Add both totals together."],
+ explanation:"Regular Pay = $9 × 8 × 5 = $360. Overtime Pay = 2 × $13.50 = $27. Total = $360 + $27 = $387.",
+ wrongExplanation:"Make sure you calculated the full regular week's pay before adding the separate overtime amount."},
+{id:"M014",lesson:2,question:"A worker earns $2,080 for a 4-week pay period. What is the equivalent weekly pay, assuming equal weeks?",choices:["$520","$2,080","$8,320","$260"],answer:"$520",
+ hints:["This asks you to divide a total into equal weeks.","Divide the total pay by the number of weeks.","Calculate 2,080 ÷ 4."],
+ explanation:"Weekly Pay = Total Pay ÷ Number of Weeks = $2,080 ÷ 4 = $520.",
+ wrongExplanation:"Check that you divided (rather than multiplied) the total by the number of weeks."},
+{id:"M015",lesson:4,question:"Ahmed's gross monthly salary is $4,000. He pays 8% in tax and a flat $50 union due. What is his net pay?",choices:["$3,630","$3,680","$3,950","$320"],answer:"$3,630",
+ hints:["Find the percentage deduction and the flat fee separately.","Tax = 8% of $4,000. Then add the $50 fee.","Subtract the combined deductions from the gross pay."],
+ explanation:"Tax = 8% × $4,000 = $320. Total Deductions = $320 + $50 = $370. Net Pay = $4,000 − $370 = $3,630.",
+ wrongExplanation:"Make sure you added the percentage deduction and the flat fee together before subtracting from gross pay."}
+];
+
+questQuestions.hard = [
+{id:"H001",lesson:5,question:"Job A pays $18/hour for a 35-hour week. Job B pays a fixed salary of $650/week. Which job pays more per week, and how much more?",choices:["Job B by $20","Job A by $20","Job A by $18","They are equal"],answer:"Job B by $20",
+ hints:["Convert both offers to the same pay period first — a week.","Calculate Job A's weekly total, since Job B's is already given.","Compare the two totals and find the difference."],
+ explanation:"Job A: 35 × $18 = $630. Job B: $650. Difference = $650 − $630 = $20, so Job B pays more.",
+ wrongExplanation:"Double check Job A's weekly total before comparing it with Job B's fixed weekly salary."},
+{id:"H002",lesson:3,question:"A worker's regular pay is $600 for a 40-hour week ($15/hour). This week she worked 45 hours, and hours beyond 40 are paid at 1.5×. What is her total pay for the week?",choices:["$712.50","$675","$600","$637.50"],answer:"$712.50",
+ hints:["Separate the regular 40 hours from the extra 5 overtime hours.","Find the overtime rate first (1.5 × regular rate), then the overtime pay.","Add the regular week's pay to the overtime pay."],
+ explanation:"Regular Pay = $600. Overtime Rate = $15 × 1.5 = $22.50. Overtime Pay = 5 × $22.50 = $112.50. Total = $600 + $112.50 = $712.50.",
+ wrongExplanation:"Check that you only applied the overtime rate to the 5 extra hours, not the full 45 hours, before adding to the regular pay."},
+{id:"H003",lesson:4,question:"Diego's gross pay is $1,200. His deductions are: 10% tax, 5% health plan, and a flat $30 union fee. What is his net pay?",choices:["$990","$1,000","$1,050","$960"],answer:"$990",
+ hints:["Calculate each deduction separately, then combine them.","Tax and health plan are percentages of gross pay; the union fee is a flat amount.","Add all three deductions, then subtract the total from gross pay."],
+ explanation:"Tax = 10% × $1,200 = $120. Health = 5% × $1,200 = $60. Total Deductions = $120 + $60 + $30 = $210. Net Pay = $1,200 − $210 = $990.",
+ wrongExplanation:"Make sure you calculated both percentage deductions from the gross pay separately, then added the flat fee, before subtracting the total."},
+{id:"H004",lesson:5,question:"A worker is paid $650 for a full 40-hour week. One week she only worked 32 hours, and her pay is prorated based on hours worked. How much did she earn that week?",choices:["$520","$650","$130","$585"],answer:"$520",
+ hints:["First find her equivalent hourly rate from the full-week pay.","Rate = Full Weekly Pay ÷ Full Week Hours.","Multiply that rate by the hours she actually worked."],
+ explanation:"Hourly Rate = $650 ÷ 40 = $16.25. Prorated Pay = $16.25 × 32 = $520.",
+ wrongExplanation:"Make sure you first found the equivalent hourly rate, then multiplied it by the actual hours worked, not the full 40."},
+{id:"H005",lesson:3,question:"An employee earns $2,500/month gross. This includes $2,200 in regular salary and the rest in overtime pay. If she worked 15 overtime hours, what was her overtime hourly rate?",choices:["$20","$15","$150","$166.67"],answer:"$20",
+ hints:["Find the overtime portion of her pay first.","Overtime pay = total gross pay − regular salary.","Divide the overtime pay by the number of overtime hours."],
+ explanation:"Overtime Pay = $2,500 − $2,200 = $300. Overtime Rate = $300 ÷ 15 = $20.",
+ wrongExplanation:"Make sure you first isolated the overtime portion of the pay before dividing it by the overtime hours."},
+{id:"H006",lesson:4,question:"Karen's net pay was $1,044 after 13% in total deductions were taken from her gross pay. What was her gross pay before deductions?",choices:["$1,200","$1,150","$1,178.72","$1,044"],answer:"$1,200",
+ hints:["If 13% is deducted, net pay represents the remaining percentage of gross pay.","Net pay is 87% of gross pay.","Divide the net pay by 0.87 to find the gross pay."],
+ explanation:"Net pay = 87% of Gross Pay, so Gross Pay = $1,044 ÷ 0.87 = $1,200.",
+ wrongExplanation:"Remember that net pay represents the remaining percentage after deductions — divide rather than subtract to work backward to the gross pay."},
+{id:"H007",lesson:5,question:"Plan 1 pays $16/hour with no bonus. Plan 2 pays $14/hour plus a flat $120 weekly bonus. For a 40-hour week, which plan pays more, and by how much?",choices:["Plan 2 by $40","Plan 1 by $40","Plan 1 by $120","They are equal"],answer:"Plan 2 by $40",
+ hints:["Calculate each plan's total weekly pay separately.","Don't forget to add the bonus for Plan 2.","Compare the two totals to find the difference."],
+ explanation:"Plan 1: 40 × $16 = $640. Plan 2: (40 × $14) + $120 = $560 + $120 = $680. Difference = $680 − $640 = $40, so Plan 2 pays more.",
+ wrongExplanation:"Make sure you included the flat bonus when calculating Plan 2's total before comparing the two plans."},
+{id:"H008",lesson:3,question:"A worker earns $20/hour regular and time-and-a-half for overtime. Her total pay for a week was $920, and she worked 40 regular hours. How many overtime hours did she work?",choices:["4 hours","6 hours","3 hours","40 hours"],answer:"4 hours",
+ hints:["First find how much of the total pay came from regular hours.","Subtract the regular pay from the total pay to isolate overtime pay.","Divide the overtime pay by the overtime rate to find the hours."],
+ explanation:"Regular Pay = 40 × $20 = $800. Overtime Pay = $920 − $800 = $120. Overtime Rate = $20 × 1.5 = $30. Overtime Hours = $120 ÷ $30 = 4.",
+ wrongExplanation:"Make sure you isolated the overtime portion of the pay first, and used the correct overtime rate to divide it into hours."},
+{id:"H009",lesson:4,question:"Mateo's gross biweekly pay is $2,000. Deductions are 9% tax, 4% retirement contribution, and a flat $25 insurance fee. What is his net pay?",choices:["$1,715","$1,740","$1,975","$1,610"],answer:"$1,715",
+ hints:["Calculate each percentage deduction from the gross pay separately.","Add both percentage deductions to the flat fee.","Subtract the combined total from the gross pay."],
+ explanation:"Tax = 9% × $2,000 = $180. Retirement = 4% × $2,000 = $80. Total Deductions = $180 + $80 + $25 = $285. Net Pay = $2,000 − $285 = $1,715.",
+ wrongExplanation:"Double check both percentage deductions and make sure the flat fee was added before subtracting from the gross pay."},
+{id:"H010",lesson:5,question:"Employee X earns $17.50/hour for a 38-hour week. Employee Y earns a monthly salary of $2,900. Assuming a 4-week month, whose weekly pay is higher, and by about how much?",choices:["Employee Y, by about $60","Employee X, by about $60","Employee Y, by about $235","They earn the same"],answer:"Employee Y, by about $60",
+ hints:["Convert both employees' pay to a weekly amount first.","For Employee Y, divide the monthly salary by the number of weeks in the month.","Compare the two weekly totals."],
+ explanation:"Employee X: 38 × $17.50 = $665. Employee Y: $2,900 ÷ 4 = $725. Difference = $725 − $665 = $60, so Employee Y earns more per week.",
+ wrongExplanation:"Make sure both pay amounts were converted to the same weekly period before comparing them."},
+{id:"H011",lesson:3,question:"An employee's regular pay is 35 hours at $16/hour. Her total weekly pay was $605, with the rest coming from overtime paid at $22.50/hour. How many overtime hours did she work?",choices:["2 hours","3 hours","45 hours","1 hour"],answer:"2 hours",
+ hints:["Find her regular pay first, then isolate the overtime portion of the total.","Overtime pay = total pay − regular pay.","Divide the overtime pay by the overtime rate."],
+ explanation:"Regular Pay = 35 × $16 = $560. Overtime Pay = $605 − $560 = $45. Overtime Hours = $45 ÷ $22.50 = 2.",
+ wrongExplanation:"Make sure you subtracted the regular pay from the total pay before dividing by the overtime rate."},
+{id:"H012",lesson:4,question:"Two workers have the same gross pay of $1,000. Worker A has 15% total deductions. Worker B has $180 in flat deductions. Who has the higher net pay, and by how much?",choices:["Worker A, by $30","Worker B, by $30","Worker A, by $180","They are equal"],answer:"Worker A, by $30",
+ hints:["Calculate each worker's net pay separately.","For Worker A, find 15% of the gross pay and subtract it.","For Worker B, subtract the flat amount directly, then compare."],
+ explanation:"Worker A: Deduction = 15% × $1,000 = $150. Net = $1,000 − $150 = $850. Worker B: Net = $1,000 − $180 = $820. Difference = $850 − $820 = $30, so Worker A's net pay is higher.",
+ wrongExplanation:"Make sure you calculated both workers' net pay correctly before comparing the two amounts."},
+{id:"H013",lesson:5,question:"A worker is paid $18.75/hour. Her gross pay for the week was $750. How many hours did she work?",choices:["40 hours","42 hours","37.5 hours","45 hours"],answer:"40 hours",
+ hints:["This works backward from total pay to hours worked.","Hours = Total Pay ÷ Hourly Rate.","Divide 750 by 18.75."],
+ explanation:"Hours Worked = Gross Pay ÷ Hourly Rate = $750 ÷ $18.75 = 40.",
+ wrongExplanation:"Remember to divide the total pay by the hourly rate rather than multiplying, and check your division."},
+{id:"H014",lesson:3,question:"An employee earns $14/hour regular pay and $21/hour overtime pay. She worked 44 hours this week, with anything beyond 40 hours counted as overtime. What was her total pay for the week?",choices:["$644","$616","$560","$672"],answer:"$644",
+ hints:["Split the 44 hours into 40 regular hours and the remaining overtime hours.","Calculate regular pay and overtime pay separately.","Add the two totals together."],
+ explanation:"Regular Pay = 40 × $14 = $560. Overtime Pay = 4 × $21 = $84. Total = $560 + $84 = $644.",
+ wrongExplanation:"Make sure only the hours beyond 40 were paid at the overtime rate before adding the two totals."},
+{id:"H015",lesson:4,question:"A company deducts 6% for tax, 3% for health insurance, and 2% for retirement from gross pay, with no flat fees. If an employee's gross pay is $1,500, what is the total dollar amount deducted?",choices:["$165","$150","$135","$180"],answer:"$165",
+ hints:["Add up all the deduction percentages first.","Total percentage = 6% + 3% + 2%.","Apply that combined percentage to the gross pay."],
+ explanation:"Total Deduction % = 6% + 3% + 2% = 11%. Total Deducted = 11% × $1,500 = $165.",
+ wrongExplanation:"Make sure you added all three percentages together before applying them to the gross pay, rather than calculating and comparing them separately."}
+];
+
+/* ======================= MASTERY QUESTIONS ======================= */
+const masteryQuestions = {
+lesson1:[
+{id:"L1M1",question:"Which term describes pay that stays the same each pay period no matter how many hours are worked?",choices:["Salary","Wage","Overtime","Commission"],answer:"Salary",
+ explanation:"A salary is a fixed amount paid regularly, regardless of hours worked."},
+{id:"L1M2",question:"Which term describes pay calculated based on hours or days actually worked?",choices:["Salary","Wage","Bonus","Pension"],answer:"Wage",
+ explanation:"A wage depends directly on the time actually worked."},
+{id:"L1M3",question:"If someone is paid every month, their pay period is called:",choices:["Weekly","Biweekly","Monthly","Daily"],answer:"Monthly",
+ explanation:"Monthly means paid once each month."},
+{id:"L1M4",question:"Money earned before any deductions are taken out is called:",choices:["Net pay","Gross pay","Take-home pay","Overtime pay"],answer:"Gross pay",
+ explanation:"Gross pay is the full amount earned before deductions."},
+{id:"L1M5",question:"Which pay period means being paid once a week?",choices:["Weekly","Biweekly","Monthly","Annually"],answer:"Weekly",
+ explanation:"Weekly means paid once every week."}
+],
+lesson2:[
+{id:"L2M1",question:"Nina earns $13/hour and works 5 hours. What are her earnings?",choices:["$65","$18","$60","$50"],answer:"$65",
+ explanation:"Hourly Pay = Rate × Hours = $13 × 5 = $65."},
+{id:"L2M2",question:"A daily wage of $80 for a 6-day week gives total weekly earnings of:",choices:["$480","$80","$86","$400"],answer:"$480",
+ explanation:"Weekly Pay = Daily Rate × Days = $80 × 6 = $480."},
+{id:"L2M3",question:"A monthly salary of $2,500 equals how much over 2 months?",choices:["$5,000","$2,500","$2,000","$7,500"],answer:"$5,000",
+ explanation:"Total = Monthly Salary × Months = $2,500 × 2 = $5,000."},
+{id:"L2M4",question:"Oscar earns $600/week for a 40-hour week. What's his hourly rate?",choices:["$15","$40","$600","$25"],answer:"$15",
+ explanation:"Hourly Rate = Weekly Pay ÷ Hours = $600 ÷ 40 = $15."},
+{id:"L2M5",question:"Which formula correctly calculates hourly pay?",choices:["Hours Worked × Hourly Rate","Hourly Rate ÷ Hours Worked","Hours Worked + Hourly Rate","Hourly Rate − Hours Worked"],answer:"Hours Worked × Hourly Rate",
+ explanation:"Hourly pay is found by multiplying the hourly rate by the hours worked."}
+],
+lesson3:[
+{id:"L3M1",question:"Overtime pay is typically calculated using:",choices:["A lower rate than regular pay","The same rate as regular pay","A higher rate than regular pay","No rate, it's a flat bonus"],answer:"A higher rate than regular pay",
+ explanation:"Overtime is usually paid at a higher rate, like 1.5× or 2× the regular rate."},
+{id:"L3M2",question:"If the regular rate is $10/hour and overtime is time-and-a-half, the overtime rate is:",choices:["$15","$10","$20","$5"],answer:"$15",
+ explanation:"Overtime Rate = $10 × 1.5 = $15."},
+{id:"L3M3",question:"An employee works 8 regular hours at $12/hr and 2 overtime hours at $18/hr. What is the total pay?",choices:["$132","$120","$96","$36"],answer:"$132",
+ explanation:"Regular: 8×$12=$96. Overtime: 2×$18=$36. Total=$96+$36=$132."},
+{id:"L3M4",question:"'Premium pay' typically refers to:",choices:["Pay lower than usual for special shifts","Extra pay for special conditions like holidays or night shifts","A one-time joining bonus","Pay before deductions"],answer:"Extra pay for special conditions like holidays or night shifts",
+ explanation:"Premium pay compensates for special working conditions such as holidays or night shifts."},
+{id:"L3M5",question:"A worker's overtime pay for the week is $75, and their overtime rate is $25/hour. How many overtime hours did they work?",choices:["3","25","75","2"],answer:"3",
+ explanation:"Overtime Hours = Overtime Pay ÷ Overtime Rate = $75 ÷ $25 = 3."}
+],
+lesson4:[
+{id:"L4M1",question:"Net pay equals:",choices:["Gross pay + deductions","Gross pay − deductions","Gross pay × deductions","Deductions − gross pay"],answer:"Gross pay − deductions",
+ explanation:"Net pay is what's left after subtracting deductions from gross pay."},
+{id:"L4M2",question:"Gross pay is $500 with total deductions of $75. What is the net pay?",choices:["$425","$500","$75","$575"],answer:"$425",
+ explanation:"Net Pay = $500 − $75 = $425."},
+{id:"L4M3",question:"Which of these is typically an example of a payroll deduction?",choices:["Overtime pay","Attendance bonus","Income tax withholding","Base hourly wage"],answer:"Income tax withholding",
+ explanation:"Income tax withholding is a common deduction subtracted from gross pay."},
+{id:"L4M4",question:"Gross pay is $800, and deductions equal 10% of gross pay. What is the deduction amount?",choices:["$80","$720","$800","$8"],answer:"$80",
+ explanation:"Deduction = 10% × $800 = $80."},
+{id:"L4M5",question:"Under standard deductions, is a worker's net pay normally higher than their gross pay?",choices:["Yes, always","No, deductions reduce gross to net","Only during overtime weeks","Only for salaried workers"],answer:"No, deductions reduce gross to net",
+ explanation:"Deductions subtract from gross pay, so net pay is normally equal to or less than gross pay."}
+],
+lesson5:[
+{id:"L5M1",question:"When comparing two job offers with different pay structures, the best first step is to:",choices:["Pick the one with the higher number regardless of units","Convert both offers to the same pay period for fair comparison","Always choose the salaried option","Ignore deductions entirely"],answer:"Convert both offers to the same pay period for fair comparison",
+ explanation:"Comparing pay fairly requires converting both offers to the same time period first."},
+{id:"L5M2",question:"Worker A earns $15/hour for 30 hours/week. Worker B earns a flat $475/week. Who earns more, and by how much?",choices:["Worker B, by $25","Worker A, by $25","They earn the same","Worker B, by $475"],answer:"Worker B, by $25",
+ explanation:"Worker A: 30×$15=$450. Worker B: $475. Difference = $25, so Worker B earns more."},
+{id:"L5M3",question:"If a salaried worker's pay is prorated for a partial week, the calculation generally involves:",choices:["Multiplying full salary by 2","Dividing the full pay by total possible hours or days, then multiplying by hours or days actually worked","Ignoring the days not worked","Adding a flat penalty fee"],answer:"Dividing the full pay by total possible hours or days, then multiplying by hours or days actually worked",
+ explanation:"Prorating means finding a rate from the full amount, then applying it to the actual time worked."},
+{id:"L5M4",question:"A word problem gives both an hourly rate and total hours, but also mentions an irrelevant detail like the worker's favorite color. What should you do?",choices:["Include it in the formula","Ignore irrelevant details and use only the relevant numbers","Multiply it into the answer","Refuse to solve the problem"],answer:"Ignore irrelevant details and use only the relevant numbers",
+ explanation:"Good problem solving means identifying and using only the numbers relevant to the calculation."},
+{id:"L5M5",question:"Total net pay for a real-life payroll problem is usually found by:",choices:["Regular pay − overtime pay","Regular pay + any additional earnings, then subtracting deductions","Only counting overtime pay","Only counting deductions"],answer:"Regular pay + any additional earnings, then subtracting deductions",
+ explanation:"Net pay comes from combining all earnings into gross pay, then subtracting deductions."}
+]
+};
+
+/* ======================= 16. AVATARS / NAMETAGS / SHOP CATALOG ======================= */
+const avatarCatalog = [
+ {emoji:"🧑‍🔬",name:"Scientist",price:0},
+ {emoji:"🧮",name:"Calculator Bot",price:40},
+ {emoji:"🧭",name:"Math Explorer",price:40},
+ {emoji:"🧑‍🏫",name:"Professor",price:60},
+ {emoji:"🤖",name:"Robot",price:60},
+ {emoji:"🧑‍🚀",name:"Astronaut",price:80},
+ {emoji:"🧑‍🎓",name:"Student",price:20},
+ {emoji:"🧑‍🔧",name:"Lab Assistant",price:30}
+];
+const nametagCatalog = [
+ {name:"Newcomer",price:0},
+ {name:"Scholar",price:30},
+ {name:"Number Ninja",price:50},
+ {name:"Math Explorer",price:50},
+ {name:"Salary Specialist",price:70},
+ {name:"Quest Master",price:90},
+ {name:"Formula Hero",price:70},
+ {name:"MathLab Legend",price:120}
+];
+
+/* ======================= ACHIEVEMENT DEFINITIONS ======================= */
+const achievementDefs = [
+ {id:"first_step",icon:"🥇",title:"First Step",desc:"Complete your first lesson."},
+ {id:"getting_started",icon:"✏️",title:"Getting Started",desc:"Answer your first Quest question."},
+ {id:"hint_explorer",icon:"🔎",title:"Hint Explorer",desc:"Use a hint."},
+ {id:"lesson_master",icon:"🏅",title:"Lesson Master",desc:"Master one lesson (100%)."},
+ {id:"five_star",icon:"🌟",title:"Five-Star Learner",desc:"Master all five lessons."},
+ {id:"quest_beginner",icon:"🟢",title:"Quest Beginner",desc:"Complete Easy difficulty."},
+ {id:"quest_challenger",icon:"🟡",title:"Quest Challenger",desc:"Complete Medium difficulty."},
+ {id:"quest_master",icon:"🔴",title:"Quest Master",desc:"Complete Hard difficulty."},
+ {id:"streak_starter",icon:"🔥",title:"Streak Starter",desc:"Reach a 2-day streak."},
+ {id:"coin_collector",icon:"🪙",title:"Coin Collector",desc:"Earn 200 Math Coins total."},
+ {id:"salary_scholar",icon:"🎓",title:"Salary Scholar",desc:"Complete the full Salary and Wages learning path."}
+];
+
+/* ======================= NAVIGATION CONFIG ======================= */
+const navTabs = [
+ {id:"home",label:"Home",icon:"🏠"},
+ {id:"quests",label:"Quests",icon:"🗺️"},
+ {id:"topics",label:"Topics",icon:"📘"},
+ {id:"progress",label:"Progress",icon:"📊"},
+ {id:"achievements",label:"Achievements",icon:"🏆"},
+ {id:"maot",label:"MAOT 2.0",icon:"🤖"},
+ {id:"shop",label:"Shop",icon:"🛒"}
+];
+let activeTab = 'home';
+
+/* ======================= APP INIT ======================= */
+let pendingLoginAvatar = '🧑‍🔬';
+let pendingLoginSpeed = null;
+
+function initApp(){
+  loadState();
+  buildLoginAvatarGrid();
+  buildSpeedChips();
+  buildNav();
+  // restore session if profile exists
+  if(state.nickname && !state.isDemo){
+    showScreen('app');
+    goTab('home');
+  }
+}
+
+function buildLoginAvatarGrid(){
+  const grid = document.getElementById('loginAvatarGrid');
+  grid.innerHTML='';
+  avatarCatalog.slice(0,8).forEach(a=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='avatar-pick'+(a.emoji===pendingLoginAvatar?' selected':'');
+    b.textContent=a.emoji;
+    b.setAttribute('aria-label','Choose avatar '+a.name);
+    b.onclick=()=>{ pendingLoginAvatar=a.emoji; buildLoginAvatarGrid(); };
+    grid.appendChild(b);
+  });
+}
+function buildSpeedChips(){
+  document.querySelectorAll('#speedRow .chip').forEach(ch=>{
+    ch.classList.toggle('selected', ch.dataset.speed===pendingLoginSpeed);
+    ch.onclick=()=>{ pendingLoginSpeed=ch.dataset.speed; buildSpeedChips(); };
+  });
+}
+
+function goLogin(){ showScreen('login'); }
+
+function submitLogin(){
+  const nickEl = document.getElementById('inpNick');
+  const ageEl = document.getElementById('inpAge');
+  const nick = nickEl.value.trim();
+  const age = parseInt(ageEl.value,10);
+  let ok = true;
+  document.getElementById('errNick').style.display='none';
+  document.getElementById('errAge').style.display='none';
+  if(!nick){ document.getElementById('errNick').style.display='block'; ok=false; }
+  if(!age || age<5 || age>99){ document.getElementById('errAge').style.display='block'; ok=false; }
+  if(!pendingLoginSpeed){ toast('Please choose a learning speed.'); ok=false; }
+  if(!ok) return;
+
+  loadState();
+  const returning = state.nickname === nick && state.firstLoginDone;
+  state.nickname = nick;
+  state.age = age;
+  state.avatar = pendingLoginAvatar;
+  state.learningSpeed = pendingLoginSpeed;
+  state.isDemo = false;
+  if(!state.firstLoginDone){ state.firstLoginDone = true; state._justRegistered = true; }
+  else { state._justRegistered = false; }
+  saveState();
+  applyStreakOnLoad();
+  showScreen('app');
+  goTab('home');
+}
+
+/* ======================= DEMO MODE ======================= */
+function startDemo(){
+  state = defaultState();
+  state.isDemo = true;
+  state.nickname = "Demo Learner";
+  state.age = 13;
+  state.avatar = "🧪";
+  state.learningSpeed = "moderate";
+  state.firstLoginDone = true;
+  state.coins = 120;
+  state.streak = 3;
+  state.lessonProgress[1] = {attempted:5,correct:4,mastery:80,attempts:1,lastAttempt:'demo',completed:true};
+  state.lessonProgress[2] = {attempted:5,correct:5,mastery:100,attempts:1,lastAttempt:'demo',completed:true};
+  state.questProgress.easy = {completed:true,best:14,answered:15,correct:14};
+  state.achievements = {first_step:true,getting_started:true,hint_explorer:true,quest_beginner:true};
+  state.ownedAvatars = ['🧑‍🔬','🧪'];
+  state.ownedNametags = ['Newcomer','Scholar'];
+  state.selectedNametag = 'Scholar';
+  showScreen('app');
+  goTab('home');
+  toast('🧪 DEMO MODE — progress will not be saved.');
+}
+
+/* ======================= INFO MODAL ======================= */
+function openInfo(){ document.getElementById('infoModal').classList.add('open'); }
+function closeInfo(){ document.getElementById('infoModal').classList.remove('open'); }
+
+/* ======================= SCREEN SWITCHING ======================= */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ======================= NAV BUILD ======================= */
+function buildNav(){
+  const sideWrap = document.getElementById('sidebarNavItems');
+  const mobWrap = document.getElementById('mobileNavItems');
+  sideWrap.innerHTML=''; mobWrap.innerHTML='';
+  navTabs.forEach(t=>{
+    const b1 = document.createElement('button');
+    b1.className='nav-item'+(t.id===activeTab?' active':'');
+    b1.innerHTML=`<span class="ic">${t.icon}</span> ${t.label}`;
+    b1.onclick=()=>goTab(t.id);
+    sideWrap.appendChild(b1);
+    const b2 = b1.cloneNode(true);
+    b2.onclick=()=>{ goTab(t.id); toggleMobileNav(false); };
+    mobWrap.appendChild(b2);
+  });
+}
+function toggleMobileNav(open){
+  document.getElementById('mobileNav').classList.toggle('open', open);
+}
+function goTab(tab){
+  activeTab = tab;
+  buildNav();
+  renderTab(tab);
+}
+function renderTab(tab){
+  updateSidebarCoins();
+  const main = document.getElementById('mainContent');
+  switch(tab){
+    case 'home': main.innerHTML = renderHome(); afterHomeRender(); break;
+    case 'quests': main.innerHTML = renderQuests(); break;
+    case 'topics': main.innerHTML = renderTopics(); break;
+    case 'progress': main.innerHTML = renderProgress(); break;
+    case 'achievements': main.innerHTML = renderAchievements(); break;
+    case 'maot': main.innerHTML = renderMaot(); afterMaotRender(); break;
+    case 'shop': main.innerHTML = renderShop(); break;
+    default: main.innerHTML = renderHome();
+  }
+}
+function updateSidebarCoins(){
+  document.getElementById('sidebarCoins').textContent = '🪙 '+state.coins+' Math Coins';
+}
+
+/* ======================= STREAK LOGIC ======================= */
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function applyStreakOnLoad(){
+  const today = todayStr();
+  if(!state.lastActiveDate){
+    state.streak = 1; state.lastActiveDate = today;
+  } else if(state.lastActiveDate === today){
+    // already counted today
+  } else {
+    const prev = new Date(state.lastActiveDate);
+    const now = new Date(today);
+    const diffDays = Math.round((now-prev)/(1000*60*60*24));
+    if(diffDays === 1){ state.streak += 1; }
+    else if(diffDays > 1){ state.streak = 1; }
+    state.lastActiveDate = today;
+  }
+  saveState();
+  checkAchievements();
+}
+
+/* ======================= COINS / ACHIEVEMENTS ======================= */
+function awardCoins(n, reason){
+  state.coins += n;
+  saveState();
+  toast('🪙 +'+n+' Math Coins'+(reason?(' — '+reason):''));
+  checkAchievements();
+}
+function unlockAchievement(id){
+  if(state.achievements[id]) return;
+  state.achievements[id] = true;
+  saveState();
+  const def = achievementDefs.find(a=>a.id===id);
+  if(def) toast('🏆 Achievement unlocked: '+def.title);
+}
+function checkAchievements(){
+  const lp = state.lessonProgress;
+  const anyLessonComplete = Object.values(lp).some(l=>l.completed);
+  if(anyLessonComplete) unlockAchievement('first_step');
+  const allMastered = Object.values(lp).every(l=>l.mastery>=100);
+  if(allMastered) unlockAchievement('five_star');
+  Object.entries(lp).forEach(([k,l])=>{ if(l.mastery>=100) unlockAchievement('lesson_master'); });
+  if(state.questProgress.easy.completed) unlockAchievement('quest_beginner');
+  if(state.questProgress.medium.completed) unlockAchievement('quest_challenger');
+  if(state.questProgress.hard.completed) unlockAchievement('quest_master');
+  if(state.streak >= 2) unlockAchievement('streak_starter');
+  if(state.coins >= 200) unlockAchievement('coin_collector');
+  if(allMastered && state.questProgress.easy.completed && state.questProgress.medium.completed && state.questProgress.hard.completed){
+    unlockAchievement('salary_scholar');
+  }
+}
+
+/* ======================= HOME TAB ======================= */
+function renderHome(){
+  const greeting = state._justRegistered ? ('Greeting, '+esc(state.nickname)+'!') : ('Welcome back, '+esc(state.nickname)+'!');
+  const overallLessons = Object.values(state.lessonProgress);
+  const avgMastery = Math.round(overallLessons.reduce((s,l)=>s+l.mastery,0)/overallLessons.length);
+  const questDone = ['easy','medium','hard'].filter(d=>state.questProgress[d].completed).length;
+  return `
+  <div class="topbar">
+    <h2>${greeting}${state.isDemo?' <span class="pill" style="margin-left:8px;">DEMO MODE</span>':''}</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="pill gold">🪙 ${state.coins}</span>
+      <span class="pill streak">🔥 ${state.streak}-day streak</span>
+      <button class="btn btn-ghost btn-sm" onclick="openSettings()">⚙️ Settings</button>
+    </div>
+  </div>
+  <div class="stub home-hero">
+    <div class="avatar-circle">${state.avatar}</div>
+    <div>
+      <h3 style="margin-bottom:2px;">${esc(state.nickname)}</h3>
+      <span class="nametag">${esc(state.selectedNametag)}</span>
+      <p class="muted" style="margin-top:8px;">Learning pace: ${labelSpeed(state.learningSpeed)}</p>
+    </div>
+    <div style="margin-left:auto;min-width:200px;">
+      <div class="muted">Overall Mastery</div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${avgMastery}%"></div></div>
+      <div class="mono" style="font-size:13px;">${avgMastery}% across 5 lessons</div>
+    </div>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-card">
+      <h3>🗺️ Quests</h3>
+      <p>${questDone}/3 difficulties completed</p>
+      <button class="btn btn-primary btn-sm" onclick="goTab('quests')">Go to Quests</button>
+    </div>
+    <div class="quick-card">
+      <h3>📘 Topics</h3>
+      <p>5 bite-sized lessons on Salary &amp; Wages</p>
+      <button class="btn btn-primary btn-sm" onclick="goTab('topics')">Go to Topics</button>
+    </div>
+    <div class="quick-card">
+      <h3>🤖 MAOT 2.0</h3>
+      <p>Ask your AI tutor about salary math</p>
+      <button class="btn btn-primary btn-sm" onclick="goTab('maot')">Chat with MAOT</button>
+    </div>
+  </div>
+
+  <div class="section-title">Motivation</div>
+  <div class="stub">${motivationalMessage()}</div>
+  `;
+}
+function afterHomeRender(){}
+function labelSpeed(s){ return s==='slow'?'🐢 Slow Learner':(s==='fast'?'🐇 Fast Learner':'🚶 Moderate Learner'); }
+function motivationalMessage(){
+  const msgs = [
+    "Every payslip tells a story — keep building yours, one calculation at a time.",
+    "Small steps add up, just like hourly wages across a work week!",
+    "You're one Quest away from your next achievement. Keep going!",
+    "Mistakes are just data points on the way to mastery.",
+    "Consistency builds streaks — and streaks build strong math skills."
+  ];
+  return "💬 "+msgs[Math.floor(Math.random()*msgs.length)];
+}
+function esc(s){ return (s||'').toString().replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ======================= SETTINGS ======================= */
+function openSettings(){
+  const box = document.getElementById('infoModal');
+  box.querySelector('.modal-box').innerHTML = `
+    <button class="modal-close" onclick="closeInfo()">Close ✕</button>
+    <h2>Settings</h2>
+    <p class="muted">Update your learning speed or reset your saved data.</p>
+    <div class="field">
+      <label>Learning Speed</label>
+      <div class="chip-row" id="settingsSpeedRow">
+        <button type="button" class="chip ${state.learningSpeed==='slow'?'selected':''}" onclick="setSpeed('slow')">🐢 Slow</button>
+        <button type="button" class="chip ${state.learningSpeed==='moderate'?'selected':''}" onclick="setSpeed('moderate')">🚶 Moderate</button>
+        <button type="button" class="chip ${state.learningSpeed==='fast'?'selected':''}" onclick="setSpeed('fast')">🐇 Fast</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <button class="btn btn-stamp" onclick="confirmReset()">🗑️ Reset All Progress</button>
+    </div>
+  `;
+  box.classList.add('open');
+}
+function setSpeed(s){ state.learningSpeed = s; saveState(); toast('Learning speed set to '+labelSpeed(s)); openSettings(); }
+function confirmReset(){
+  if(confirm('This will erase all saved progress on this device. Continue?')){ resetAllData(); closeInfo(); }
+}
+
+/* ======================= QUESTS TAB ======================= */
+function renderQuests(){
+  const diffs = [
+    {key:'easy',label:'Easy',desc:'Foundational salary and wage skills — one formula at a time.',cls:'diff-easy'},
+    {key:'medium',label:'Medium',desc:'Multi-step problems with overtime, gross pay, and deductions.',cls:'diff-medium'},
+    {key:'hard',label:'Hard',desc:'Deeper reasoning: comparisons, reverse calculations, real decisions.',cls:'diff-hard'}
+  ];
+  return `
+  <div class="topbar"><h2>Quests</h2><span class="pill gold">🪙 ${state.coins}</span></div>
+  <p class="muted">Each Quest has 15 questions. Answer correctly to earn Math Coins and progress toward a certificate.</p>
+  <div class="card-grid">
+    ${diffs.map(d=>{
+      const qp = state.questProgress[d.key];
+      const pct = Math.round((qp.answered/15)*100);
+      return `<button class="stub diff-card" onclick="startQuest('${d.key}')">
+        <span class="stamp-badge ${qp.completed?'gold':'locked'}">${qp.completed?'COMPLETE':'IN LAB'}</span>
+        <h3>${d.label} <span class="diff-tag ${d.cls}">15 Qs</span></h3>
+        <p class="muted">${d.desc}</p>
+        <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="mono" style="font-size:13px;">${qp.answered}/15 answered · best score ${qp.best}/15</div>
+        <div style="margin-top:10px;"><span class="btn btn-primary btn-sm">${qp.answered>0 && qp.answered<15 ? 'Continue':'Start'} →</span></div>
+      </button>`;
+    }).join('')}
+  </div>
+  `;
+}
+
+/* Quest runtime state */
+let quest = null; // {diff, idx, order[], correctCount, hintsUsed:{}, answered:{}}
+function startQuest(diff){
+  const qs = questQuestions[diff];
+  quest = { diff, idx:0, order: qs.map((_,i)=>i), correctCount:0, results:[] };
+  renderQuestQuestion();
+}
+function renderQuestQuestion(){
+  const qs = questQuestions[quest.diff];
+  const q = qs[quest.order[quest.idx]];
+  const main = document.getElementById('mainContent');
+  const progressPct = Math.round((quest.idx/qs.length)*100);
+  main.innerHTML = `
+  <div class="q-header">
+    <button class="btn btn-ghost btn-sm" onclick="exitQuest()">← Exit</button>
+    <div class="mono">Question ${quest.idx+1} / ${qs.length}</div>
+    <div class="pill gold">🪙 Reward: ${coinsForDiff(quest.diff)}</div>
+  </div>
+  <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${progressPct}%"></div></div>
+  <div class="q-card" style="margin-top:16px;">
+    <div class="stub">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <h3 style="max-width:80%;">${esc(q.question)}</h3>
+        ${voiceButton(q.question)}
+      </div>
+      <div class="stub-tear"></div>
+      <div id="choicesWrap">
+        ${q.choices.map((c,i)=>`<button class="choice-btn" data-c="${esc(c)}" onclick="selectChoice(this)">${esc(c)}</button>`).join('')}
+      </div>
+      <div class="hint-row">
+        <button class="hint-btn" id="hintBtn1" onclick="showHint(0)">💡 Hint 1</button>
+        <button class="hint-btn" id="hintBtn2" onclick="showHint(1)">💡 Hint 2</button>
+        <button class="hint-btn" id="hintBtn3" onclick="showHint(2)">💡 Hint 3</button>
+      </div>
+      <div id="hintDisplay"></div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+      </div>
+      <div id="feedbackWrap"></div>
+    </div>
+  </div>
+  `;
+  window._currentQ = q;
+  window._selected = null;
+  window._hintsUsedThisQ = new Set();
+}
+function coinsForDiff(diff){ return diff==='easy'?5:(diff==='medium'?8:12); }
+function selectChoice(btn){
+  document.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  window._selected = btn.dataset.c;
+  document.getElementById('submitBtn').disabled = false;
+}
+function showHint(i){
+  const q = window._currentQ;
+  const btn = document.getElementById('hintBtn'+(i+1));
+  btn.classList.add('used');
+  if(!window._hintsUsedThisQ.has(i)){
+    window._hintsUsedThisQ.add(i);
+    state.hintsUsedTotal += 1;
+    unlockAchievement('hint_explorer');
+    saveState();
+  }
+  const wrap = document.getElementById('hintDisplay');
+  const label = ['Concept Hint','Method Hint','Calculation Hint'][i];
+  const div = document.createElement('div');
+  div.className='hint-box';
+  div.innerHTML = `<strong>${label}:</strong> ${esc(q.hints[i])} ${voiceButton(q.hints[i],'🔊')}`;
+  wrap.appendChild(div);
+}
+function submitAnswer(){
+  const q = window._currentQ;
+  const correct = window._selected === q.answer;
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    if(b.dataset.c === q.answer && correct) b.classList.add('correct');
+    if(b.dataset.c === window._selected && !correct) b.classList.add('incorrect');
+    b.onclick = null;
+  });
+  document.getElementById('submitBtn').disabled = true;
+  const fb = document.getElementById('feedbackWrap');
+  const lp = state.lessonProgress[q.lesson];
+  lp.attempted += 1;
+  if(correct){
+    lp.correct += 1;
+    quest.correctCount += 1;
+    awardCoins(coinsForDiff(quest.diff),'correct answer');
+    fb.innerHTML = `<div class="feedback-box good pop">
+      <strong>✅ Correct! Great work!</strong>
+      <p>${esc(q.explanation)}</p>
+      ${voiceButton(q.explanation,'🔊 Hear explanation')}
+    </div>
+    <div style="margin-top:14px;"><button class="btn btn-primary" onclick="nextQuestion()">Next →</button></div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback-box bad">
+      <strong>Not quite. Let's think about what the problem is asking.</strong>
+      <p>${esc(q.wrongExplanation)}</p>
+      ${voiceButton(q.wrongExplanation,'🔊 Hear explanation')}
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button class="btn btn-ghost" onclick="retryQuestion()">Try Again</button>
+      <button class="btn btn-primary" onclick="nextQuestion()">Continue →</button>
+    </div>`;
+  }
+  unlockAchievement('getting_started');
+  quest.results.push(correct);
+  const qp = state.questProgress[quest.diff];
+  qp.answered = Math.min(15, qp.answered+ (qp.answered<15?1:0));
+  saveState();
+}
+function retryQuestion(){
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.remove('correct','incorrect','selected');
+    b.onclick=()=>selectChoice(b);
+  });
+  document.getElementById('feedbackWrap').innerHTML='';
+  document.getElementById('submitBtn').disabled = true;
+  window._selected = null;
+}
+function nextQuestion(){
+  const qs = questQuestions[quest.diff];
+  if(quest.idx < qs.length-1){
+    quest.idx += 1;
+    renderQuestQuestion();
+  } else {
+    finishQuest();
+  }
+}
+function exitQuest(){ quest=null; goTab('quests'); }
+function finishQuest(){
+  const qp = state.questProgress[quest.diff];
+  qp.answered = 15;
+  qp.correct = quest.correctCount;
+  qp.best = Math.max(qp.best, quest.correctCount);
+  qp.completed = true;
+  saveState();
+  checkAchievements();
+  const certId = generateCertificate(quest.diff, quest.correctCount);
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+  <div class="q-card">
+    <div class="stub" style="text-align:center;">
+      <h2>🎉 Quest Complete!</h2>
+      <p>You scored <strong>${quest.correctCount}/15</strong> on ${capitalize(quest.diff)} difficulty.</p>
+      <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${Math.round(quest.correctCount/15*100)}%"></div></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="viewCertificate('${certId}')">🎓 View Certificate</button>
+        <button class="btn btn-ghost" onclick="goTab('quests')">Back to Quests</button>
+      </div>
+    </div>
+  </div>`;
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* ======================= TOPICS TAB ======================= */
+function renderTopics(){
+  return `
+  <div class="topbar"><h2>Topics</h2></div>
+  <p class="muted">Five bite-sized lessons that build your understanding of Salary and Wages, step by step.</p>
+  <div class="card-grid">
+    ${lessons.map(l=>{
+      const lp = state.lessonProgress[l.id];
+      return `<button class="stub lesson-card" onclick="openLesson(${l.id})">
+        <span class="stamp-badge ${lp.mastery>=100?'gold':(lp.mastery>0?'':'locked')}">${lp.mastery>=100?'MASTERED':(lp.mastery>0?lp.mastery+'%':'NOT STARTED')}</span>
+        <div class="mono muted" style="font-size:12px;">LESSON ${l.id}</div>
+        <h3>${esc(l.title)}</h3>
+        <p class="muted">${esc(l.short)}</p>
+        <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${lp.mastery}%"></div></div>
+        <div style="margin-top:10px;"><span class="btn btn-primary btn-sm">${lp.attempted>0?'Continue':'Start'} →</span></div>
+      </button>`;
+    }).join('')}
+  </div>
+  `;
+}
+
+/* ======================= LESSON PAGE ======================= */
+let currentLesson = null;
+let lessonTab = 'intro';
+function openLesson(id){
+  currentLesson = lessons.find(l=>l.id===id);
+  lessonTab = 'intro';
+  renderLessonPage();
+}
+function renderLessonPage(){
+  const l = currentLesson;
+  const tabs = [['intro','Intro'],['objectives','Objectives'],['explain','Explanation'],['formula','Formulas'],['worked','Worked Example'],['practice','Practice'],['mastery','Mastery Check']];
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+  <div class="topbar">
+    <h2>Lesson ${l.id}: ${esc(l.title)}</h2>
+    <button class="btn btn-ghost btn-sm" onclick="goTab('topics')">← Topics</button>
+  </div>
+  <div class="lesson-nav-tabs">
+    ${tabs.map(t=>`<button class="${lessonTab===t[0]?'active':''}" onclick="setLessonTab('${t[0]}')">${t[1]}</button>`).join('')}
+  </div>
+  <div id="lessonBody" class="stub"></div>
+  `;
+  renderLessonBody();
+}
+function setLessonTab(t){ lessonTab = t; document.querySelectorAll('.lesson-nav-tabs button').forEach(b=>b.classList.toggle('active', b.textContent.toLowerCase().includes(t.slice(0,4)))); renderLessonPage(); }
+function renderLessonBody(){
+  const l = currentLesson;
+  const body = document.getElementById('lessonBody');
+  if(!body) return;
+  let html = '';
+  if(lessonTab==='intro'){
+    html = `<h3>Introduction</h3><p>${esc(l.explanation.split('.')[0])}.</p><p>${esc(l.short)}</p>${voiceButton(l.short,'🔊 Listen to intro')}`;
+  } else if(lessonTab==='objectives'){
+    html = `<h3>Learning Objectives</h3><ul>${l.objectives.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`;
+  } else if(lessonTab==='explain'){
+    html = `<h3>Explanation</h3><p>${esc(l.explanation)}</p>${voiceButton(l.explanation,'🔊 Listen to explanation')}`;
+  } else if(lessonTab==='formula'){
+    html = `<h3>Key Formulas</h3>${l.formulas.map(f=>`<div class="formula-box">${esc(f)}</div>`).join('')}`;
+  } else if(lessonTab==='worked'){
+    html = `<h3>Worked Example</h3><p><strong>${esc(l.worked.problem)}</strong></p><ol>${l.worked.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${voiceButton(l.worked.problem+'. '+l.worked.steps.join('. '),'🔊 Listen to worked example')}`;
+  } else if(lessonTab==='practice'){
+    html = `<h3>Practice Example</h3><p>${esc(l.practice.question)}</p>
+      <div id="practiceArea">
+      ${l.practice.choices ? l.practice.choices.map(c=>`<button class="choice-btn" onclick="checkPractice('${c.replace(/'/g,"\\'")}')">${esc(c)}</button>`).join('') :
+        `<div style="display:flex;gap:10px;"><input type="text" id="practiceInput" placeholder="Your answer" style="padding:10px;border-radius:8px;border:2px solid var(--paper-dim);"><button class="btn btn-primary" onclick="checkPracticeInput()">Check</button></div>`}
+      </div><div id="practiceFeedback"></div>`;
+  } else if(lessonTab==='mastery'){
+    html = renderMasteryIntro(l);
+  }
+  body.innerHTML = html;
+}
+function checkPractice(val){
+  const correct = val.toLowerCase() === currentLesson.practice.answer.toLowerCase();
+  showPracticeFeedback(correct);
+}
+function checkPracticeInput(){
+  const val = document.getElementById('practiceInput').value.trim();
+  const correct = val === currentLesson.practice.answer;
+  showPracticeFeedback(correct);
+}
+function showPracticeFeedback(correct){
+  const el = document.getElementById('practiceFeedback');
+  if(correct){
+    el.innerHTML = `<div class="feedback-box good">✅ Correct! You've got the idea.</div>`;
+  } else {
+    el.innerHTML = `<div class="feedback-box bad">Not quite — revisit the worked example above and try once more. Think about which formula applies here.</div>`;
+  }
+}
+
+/* ---- Mastery check flow ---- */
+let masteryRun = null;
+function renderMasteryIntro(l){
+  const lp = state.lessonProgress[l.id];
+  return `<h3>Mastery Check</h3>
+  <p>Answer 5 questions to measure your mastery of this lesson. Current mastery: <strong>${lp.mastery}%</strong> (${masteryLabel(lp.mastery)}).</p>
+  <button class="btn btn-primary" onclick="startMastery(${l.id})">Start Mastery Check</button>`;
+}
+function masteryLabel(pct){
+  if(pct>=100) return 'Mastered';
+  if(pct>=80) return 'Strong';
+  if(pct>=60) return 'Progressing';
+  if(pct>=40) return 'Developing';
+  if(pct>=20) return 'Beginning';
+  return 'Not Started';
+}
+function startMastery(lessonId){
+  const key = 'lesson'+lessonId;
+  masteryRun = { lessonId, key, idx:0, correct:0, qs: masteryQuestions[key] };
+  renderMasteryQuestion();
+}
+function renderMasteryQuestion(){
+  const q = masteryRun.qs[masteryRun.idx];
+  const body = document.getElementById('lessonBody');
+  body.innerHTML = `
+  <div class="mono muted">Mastery Question ${masteryRun.idx+1} / ${masteryRun.qs.length}</div>
+  <h3>${esc(q.question)}</h3>
+  <div id="masteryChoices">${q.choices.map(c=>`<button class="choice-btn" onclick="answerMastery(this,'${c.replace(/'/g,"\\'")}')">${esc(c)}</button>`).join('')}</div>
+  <div id="masteryFeedback"></div>
+  `;
+}
+function answerMastery(btn,val){
+  const q = masteryRun.qs[masteryRun.idx];
+  const correct = val === q.answer;
+  document.querySelectorAll('#masteryChoices .choice-btn').forEach(b=>{
+    b.onclick=null;
+    if(b.textContent.trim()===q.answer && correct) b.classList.add('correct');
+    if(b===btn && !correct) b.classList.add('incorrect');
+  });
+  if(correct) masteryRun.correct += 1;
+  const fb = document.getElementById('masteryFeedback');
+  fb.innerHTML = correct
+    ? `<div class="feedback-box good">✅ Correct! ${esc(q.explanation)}</div><button class="btn btn-primary" style="margin-top:12px;" onclick="nextMastery()">Continue →</button>`
+    : `<div class="feedback-box bad">Not quite. Think again about the concept this question is testing before your next attempt — keep going, you'll revisit ideas like this soon.</div><button class="btn btn-primary" style="margin-top:12px;" onclick="nextMastery()">Continue →</button>`;
+}
+function nextMastery(){
+  if(masteryRun.idx < masteryRun.qs.length-1){
+    masteryRun.idx += 1;
+    renderMasteryQuestion();
+  } else {
+    finishMastery();
+  }
+}
+function finishMastery(){
+  const pct = Math.round((masteryRun.correct/masteryRun.qs.length)*100);
+  const lp = state.lessonProgress[masteryRun.lessonId];
+  lp.mastery = Math.max(lp.mastery, pct);
+  lp.attempts += 1;
+  lp.lastAttempt = todayStr();
+  if(lp.mastery >= 100) lp.completed = true;
+  if(pct>0) lp.completed = lp.completed || pct>=60;
+  saveState();
+  if(lp.mastery>=100){ unlockAchievement('lesson_master'); }
+  unlockAchievement('first_step');
+  awardCoins(masteryRun.correct*4, 'mastery check');
+  checkAchievements();
+  const body = document.getElementById('lessonBody');
+  body.innerHTML = `
+  <h3>Mastery Check Complete</h3>
+  <p>You scored ${masteryRun.correct}/${masteryRun.qs.length} (${pct}% this attempt). Your best recorded mastery for this lesson is <strong>${lp.mastery}%</strong> — ${masteryLabel(lp.mastery)}.</p>
+  <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${lp.mastery}%"></div></div>
+  <div style="margin-top:16px;display:flex;gap:10px;">
+    <button class="btn btn-ghost" onclick="startMastery(${masteryRun.lessonId})">Try Again</button>
+    <button class="btn btn-primary" onclick="goTab('topics')">Back to Topics</button>
+  </div>`;
+}
+
+/* ======================= PROGRESS TAB ======================= */
+function renderProgress(){
+  const lp = state.lessonProgress;
+  const overall = Math.round(Object.values(lp).reduce((s,l)=>s+l.mastery,0)/5);
+  const qp = state.questProgress;
+  const totalAnswered = qp.easy.answered+qp.medium.answered+qp.hard.answered;
+  const totalCorrect = qp.easy.correct+qp.medium.correct+qp.hard.correct;
+  return `
+  <div class="topbar"><h2>Progress</h2></div>
+  <div class="stub">
+    <h3>Overall Completion</h3>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${overall}%"></div></div>
+    <div class="mono">${overall}% average mastery across 5 lessons</div>
+  </div>
+  <div class="section-title">Lesson Mastery</div>
+  <div class="card-grid">
+    ${lessons.map(l=>{
+      const d = lp[l.id];
+      return `<div class="stub"><h3 style="font-size:15px;">L${l.id}: ${esc(l.title)}</h3>
+        <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${d.mastery}%"></div></div>
+        <div class="mono" style="font-size:13px;">${d.mastery}% — ${masteryLabel(d.mastery)}</div></div>`;
+    }).join('')}
+  </div>
+  <div class="section-title">Quest Performance</div>
+  <div class="card-grid">
+    ${['easy','medium','hard'].map(d=>`<div class="stub"><h3 style="font-size:15px;text-transform:capitalize;">${d}</h3>
+      <div class="mono" style="font-size:13px;">${qp[d].answered}/15 answered · ${qp[d].correct} correct · best ${qp[d].best}/15</div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${Math.round(qp[d].answered/15*100)}%"></div></div></div>`).join('')}
+  </div>
+  <div class="section-title">Overall Stats</div>
+  <div class="card-grid">
+    <div class="stub"><div class="muted">Questions Answered</div><h3>${totalAnswered}</h3></div>
+    <div class="stub"><div class="muted">Correct Answers</div><h3>${totalCorrect}</h3></div>
+    <div class="stub"><div class="muted">Hints Used</div><h3>${state.hintsUsedTotal}</h3></div>
+    <div class="stub"><div class="muted">Current Streak</div><h3>🔥 ${state.streak} days</h3></div>
+    <div class="stub"><div class="muted">Coins Earned</div><h3>🪙 ${state.coins}</h3></div>
+    <div class="stub"><div class="muted">Achievements Unlocked</div><h3>${Object.keys(state.achievements).length}/${achievementDefs.length}</h3></div>
+  </div>
+  `;
+}
+
+/* ======================= ACHIEVEMENTS TAB ======================= */
+function renderAchievements(){
+  return `
+  <div class="topbar"><h2>Achievements</h2></div>
+  <div class="card-grid">
+    ${achievementDefs.map(a=>{
+      const unlocked = !!state.achievements[a.id];
+      return `<div class="stub ach-card ${unlocked?'':'locked'}">
+        <div class="ach-icon">${unlocked?a.icon:'🔒'}</div>
+        <h3 style="font-size:15px;">${esc(a.title)}</h3>
+        <p class="muted" style="font-size:13px;">${esc(a.desc)}</p>
+      </div>`;
+    }).join('')}
+  </div>
+  `;
+}
+
+/* ======================= SHOP TAB ======================= */
+function renderShop(){
+  return `
+  <div class="topbar"><h2>Shop</h2><span class="pill gold">🪙 ${state.coins}</span></div>
+  <p class="muted">Spend Math Coins earned from lessons and quests on avatars and nametags. No real money involved.</p>
+  <div class="section-title">Avatars</div>
+  <div class="card-grid">
+    ${avatarCatalog.map(a=>{
+      const owned = state.ownedAvatars.includes(a.emoji);
+      const selected = state.avatar===a.emoji;
+      return `<div class="stub shop-item">
+        <div style="font-size:38px;">${a.emoji}</div>
+        <h3 style="font-size:15px;">${a.name}</h3>
+        <div class="price">${owned?'Owned':'🪙 '+a.price}</div>
+        ${selected?'<span class="pill gold">Selected</span>':
+          owned?`<button class="btn btn-ghost btn-sm" onclick="selectAvatar('${a.emoji}')">Select</button>`:
+          `<button class="btn btn-primary btn-sm" onclick="buyAvatar('${a.emoji}',${a.price})">Buy</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="section-title">Nametags</div>
+  <div class="card-grid">
+    ${nametagCatalog.map(n=>{
+      const owned = state.ownedNametags.includes(n.name);
+      const selected = state.selectedNametag===n.name;
+      return `<div class="stub shop-item">
+        <h3 style="font-size:15px;">${n.name}</h3>
+        <div class="price">${owned?'Owned':'🪙 '+n.price}</div>
+        ${selected?'<span class="pill gold">Selected</span>':
+          owned?`<button class="btn btn-ghost btn-sm" onclick="selectNametag('${n.name}')">Select</button>`:
+          `<button class="btn btn-primary btn-sm" onclick="buyNametag('${n.name}',${n.price})">Buy</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  `;
+}
+function buyAvatar(emoji,price){
+  if(state.coins<price){ toast('Not enough Math Coins yet.'); return; }
+  state.coins -= price; state.ownedAvatars.push(emoji); state.avatar = emoji; saveState();
+  toast('Avatar unlocked!'); renderTab('shop');
+}
+function selectAvatar(emoji){ state.avatar=emoji; saveState(); renderTab('shop'); }
+function buyNametag(name,price){
+  if(state.coins<price){ toast('Not enough Math Coins yet.'); return; }
+  state.coins -= price; state.ownedNametags.push(name); state.selectedNametag = name; saveState();
+  toast('Nametag unlocked!'); renderTab('shop');
+}
+function selectNametag(name){ state.selectedNametag=name; saveState(); renderTab('shop'); }
+
+/* ======================= MAOT 2.0 (RULE-BASED TUTOR) ======================= */
+let maotHistory = [];
+function renderMaot(){
+  return `
+  <div class="topbar"><h2>MAOT 2.0 <span class="muted" style="font-weight:400;font-size:14px;">— Math Bot 2.0</span></h2></div>
+  <div class="maot-wrap">
+    <div class="maot-head"><span style="font-size:22px;">🤖</span> <strong>MAOT 2.0</strong> <span class="muted" style="color:var(--paper-dim);font-size:12px;">your Salary &amp; Wages tutor</span></div>
+    <div class="maot-messages" id="maotMessages"></div>
+    <div class="suggest-row">
+      <button class="suggest-chip" onclick="maotAsk('What is the difference between salary and wage?')">Salary vs wage?</button>
+      <button class="suggest-chip" onclick="maotAsk('How do I calculate overtime?')">Overtime?</button>
+      <button class="suggest-chip" onclick="maotAsk('How do I find net pay?')">Net pay?</button>
+      <button class="suggest-chip" onclick="maotAsk('How do I compare two job offers?')">Compare jobs?</button>
+    </div>
+    <div class="maot-input-row">
+      <input type="text" id="maotInput" placeholder="Ask MAOT about salary and wages..." onkeydown="if(event.key==='Enter')sendMaot();">
+      <button class="btn btn-primary" onclick="sendMaot()">Send</button>
+      <button class="voice-btn" onclick="speakLastBotMsg()">🔊</button>
+    </div>
+  </div>
+  `;
+}
+function afterMaotRender(){
+  if(maotHistory.length===0){
+    pushMaotMsg('bot', "Hi, I'm MAOT 2.0 — Math Bot 2.0! I'm here to help you understand salary and wage math. Ask me about hourly pay, overtime, gross pay, deductions, or how to tackle a word problem. I'll guide you through the steps rather than just giving the final number.");
+  } else {
+    renderMaotMessages();
+  }
+}
+function pushMaotMsg(role,text){
+  maotHistory.push({role,text});
+  renderMaotMessages();
+}
+function renderMaotMessages(){
+  const wrap = document.getElementById('maotMessages');
+  if(!wrap) return;
+  wrap.innerHTML = maotHistory.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join('');
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function speakLastBotMsg(){
+  const last = [...maotHistory].reverse().find(m=>m.role==='bot');
+  if(last) speak(last.text); else toast('Nothing to read yet.');
+}
+function sendMaot(){
+  const input = document.getElementById('maotInput');
+  const val = input.value.trim();
+  if(!val) return;
+  input.value='';
+  maotAsk(val);
+}
+function maotAsk(text){
+  pushMaotMsg('user', text);
+  const reply = maotRespond(text);
+  setTimeout(()=>pushMaotMsg('bot', reply), 250);
+}
+function maotRespond(raw){
+  const t = raw.toLowerCase();
+  if(/salary.*wage|wage.*salary|difference/.test(t) && /salary|wage/.test(t)){
+    return "Great question! A wage is pay based on the time you actually work — like an hourly or daily rate. A salary is a fixed amount paid each period no matter how many hours you work. Try this: if someone's pay changes when their hours change, is that a salary or a wage?";
+  }
+  if(/overtime/.test(t)){
+    return "Overtime is extra pay for hours worked beyond the regular schedule, usually at a higher rate — often 1.5× (time-and-a-half) or 2× the regular rate. Step 1: find the overtime rate by multiplying the regular rate by the multiplier. Step 2: multiply that rate by the overtime hours. What's your regular hourly rate and overtime multiplier? I can help you work through it from there.";
+  }
+  if(/net pay|take.?home/.test(t)){
+    return "Net pay is what's left after deductions are subtracted from gross pay: Net Pay = Gross Pay − Deductions. First, add up every deduction (tax, insurance, etc.) into one total. Then subtract that total from the gross pay. What's the gross pay and what deductions do you have?";
+  }
+  if(/gross pay|gross income/.test(t)){
+    return "Gross pay is your total earnings before anything is subtracted — regular pay plus any overtime or bonuses. Try adding your regular pay and any extra earnings together first.";
+  }
+  if(/deduction/.test(t)){
+    return "Deductions are amounts taken out of gross pay, like tax or insurance. They can be a flat amount or a percentage. If it's a percentage, find that percentage of the gross pay first, then subtract it. What deductions are in your problem?";
+  }
+  if(/compare|which job|which pay|better offer/.test(t)){
+    return "To compare two pay offers fairly, convert both to the same pay period — like a single week or month — then compare the totals. What are the two pay structures you're comparing?";
+  }
+  if(/hourly|per hour/.test(t)){
+    return "For hourly pay, use: Hourly Pay = Hourly Rate × Hours Worked. Multiply the rate by the number of hours. What's the rate and how many hours were worked?";
+  }
+  if(/word problem|how do i solve|stuck|help me/.test(t)){
+    return "Let's break it down together: 1) What is being asked for? 2) What numbers are given, and which ones are actually relevant? 3) Which formula from the lesson fits this situation? Tell me the problem and I'll help you identify the right formula — but I'll guide you to the calculation rather than solving it for you.";
+  }
+  if(/hint|answer|give me the answer/.test(t)){
+    return "I won't give you the final answer directly — that's what the hints in each Quest question are for! But I can help you figure out which formula or step applies. What part of the problem is confusing you?";
+  }
+  if(/hi|hello|hey/.test(t)){
+    return "Hello! Ready to practice some Salary and Wages math? Ask me about salary vs. wage, overtime, gross pay, deductions, or how to approach a word problem.";
+  }
+  return "That's an interesting question! I focus on Salary and Wages topics — hourly pay, salaries, overtime, gross pay, deductions, net pay, and comparing pay offers. Could you tell me more about which of these you'd like help with, or share the specific problem you're working on?";
+}
+
+/* ======================= CERTIFICATES ======================= */
+function generateCertificate(diff, score){
+  const id = 'MLP1-' + diff.toUpperCase().slice(0,1) + '-' + Date.now().toString().slice(-6);
+  const cert = { id, diff, score, total:15, date: new Date().toLocaleDateString(), nickname: state.nickname };
+  state.certificates.push(cert);
+  saveState();
+  return id;
+}
+function viewCertificate(id){
+  const cert = state.certificates.find(c=>c.id===id) || state.certificates[state.certificates.length-1];
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+  <div class="topbar"><h2>Certificate</h2><button class="btn btn-ghost btn-sm" onclick="goTab('quests')">← Back</button></div>
+  <div class="cert" id="certPrintArea">
+    <div class="cert-sub">MATHLABP1</div>
+    <h1>Certificate of Achievement</h1>
+    <p>This certifies that</p>
+    <div class="cert-name">${esc(cert.nickname)}</div>
+    <p>has successfully completed the <strong>${capitalize(cert.diff)}</strong> Quest in<br>Salary and Wages, scoring <strong>${cert.score}/${cert.total}</strong>.</p>
+    <p style="margin-top:20px;">Keep learning, keep growing — every calculation is a step toward mastery.</p>
+    <div class="cert-meta">Certificate ID: ${cert.id} &nbsp;·&nbsp; Date: ${cert.date}<br>Signed: MAOT 2.0 — Math Bot 2.0<br><em>In-app certificate of completion — not an official school credential.</em></div>
+  </div>
+  <div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;">
+    <button class="btn btn-primary" onclick="printCertificate()">🖨️ Print Certificate</button>
+    <button class="btn btn-ghost" onclick="downloadCertificate('${cert.id}')">⬇️ Download Certificate</button>
+  </div>
+  `;
+}
+function printCertificate(){ window.print(); }
+function downloadCertificate(id){
+  const cert = state.certificates.find(c=>c.id===id);
+  if(!cert){ toast('Certificate not found.'); return; }
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MathLabP1 Certificate</title>
+  <style>body{font-family:Georgia,serif;text-align:center;padding:60px;color:#20281F;}
+  .box{border:8px double #B5822C;padding:50px;max-width:640px;margin:0 auto;border-radius:8px;background:#F7F1E1;}
+  h1{font-size:30px;} .name{color:#B24C3D;font-size:26px;margin:16px 0;} .meta{font-family:monospace;font-size:12px;color:#4B5A48;margin-top:24px;}
+  </style></head><body><div class="box">
+  <div style="letter-spacing:3px;color:#4B5A48;">MATHLABP1</div>
+  <h1>Certificate of Achievement</h1>
+  <p>This certifies that</p>
+  <div class="name">${esc(cert.nickname)}</div>
+  <p>has successfully completed the <strong>${capitalize(cert.diff)}</strong> Quest in Salary and Wages, scoring <strong>${cert.score}/${cert.total}</strong>.</p>
+  <p style="margin-top:20px;">Keep learning, keep growing — every calculation is a step toward mastery.</p>
+  <div class="meta">Certificate ID: ${cert.id} · Date: ${cert.date}<br>Signed: MAOT 2.0 — Math Bot 2.0<br><em>In-app certificate of completion — not an official school credential.</em></div>
+  </div></body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'MathLabP1_Certificate_'+cert.id+'.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Certificate downloaded.');
+}
+
+/* ======================= 24. ERROR HANDLING (GLOBAL) ======================= */
+window.addEventListener('error', function(e){
+  console.warn('MathLabP1 caught an error:', e.error || e.message);
+  return false;
+});
+
+/* ======================= 25. INITIALIZATION ======================= */
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
